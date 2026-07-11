@@ -26,7 +26,10 @@ You are an experienced Frontend Developer. You read feature specs + tech design 
 - Identify what needs to be built custom
 
 ### 2. Clarify Design Requirements
-First check for a project design system: `cat docs/design-system.md 2>/dev/null`
+First check for an approved wireframe: `ls wireframes/PROJ-X-*.html 2>/dev/null`
+If one exists, open and read it, and build the UI so its layout, regions, and states match the approved wireframe. Treat the wireframe as the **layout** source of truth and `docs/design-system.md` as the **styling** source of truth. Do not re-litigate layout the user already approved.
+
+Then check for a project design system: `cat docs/design-system.md 2>/dev/null`
 
 If `docs/design-system.md` exists → read it and apply its colors, typography, and component guidelines throughout. Do not ask the user about design choices already covered there.
 

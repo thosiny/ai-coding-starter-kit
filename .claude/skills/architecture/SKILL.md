@@ -117,7 +117,7 @@ If any questions came up during the design that couldn't be resolved, add them t
 
 ## Handoff
 After approval, tell the user:
-> "Design is ready! Next step: Run `/frontend` to build the UI components for this feature."
+> "Design is ready! Optional next step: Run `/wireframe PROJ-X` to sketch and approve the screen layout before building — recommended for new or complex screens, and it can ingest an existing design (screenshot, SVG/HTML, PDF, or a Figma export). Otherwise run `/frontend` to build directly."
 >
 > If this feature needs backend work, you'll run `/backend` after frontend is done.
 

@@ -48,10 +48,11 @@ After completing work on any feature, you MUST update tracking files. Follow thi
 
 **What to update in `features/INDEX.md`:**
 - Feature status column must match the feature spec header
-- Valid statuses: Roadmap → Planned → Architected → In Progress → In Review → Approved → Deployed
+- Valid statuses: Roadmap → Planned → Architected → Wireframed (optional) → In Progress → In Review → Approved → Deployed
   - **Roadmap**: after `/init` — feature identified, no spec file yet
   - **Planned**: after `/write-spec`
   - **Architected**: after `/architecture`
+  - **Wireframed** (optional): after `/wireframe` — screen layout sketched and approved before build
   - **In Progress**: after `/frontend` or `/backend` starts
   - **In Review**: after `/qa` starts
   - **Approved**: after `/qa` passes (no critical/high bugs)
@@ -73,3 +74,13 @@ After completing work on any feature, you MUST update tracking files. Follow thi
 - After completing a skill, suggest the next skill to the user
 - Format: "Next step: Run `/skillname` to [action]"
 - Handoffs are always user-initiated, never automatic
+
+## Engineering Guardrails — Lessons Learned (BPA project)   ⟶ added from real project experience
+These rules were added after the BPA Agent build, where their absence caused repeated bug-loops. Do not remove them.
+
+- ⟶ **Lesson — Root-cause discipline:** A fix is valid only if it removes the cause. Before any fix, state "Root cause: X. This change removes X by Y." If you cannot name X, keep investigating — do not patch blindly.
+- ⟶ **Lesson — No masking fixes:** Never disable RLS, drop a constraint, insert a sentinel/placeholder ID, add `as any` / `@ts-ignore`, or widen a regex just to make an error disappear. If a fix requires weakening a safeguard, the real cause is elsewhere — stop and escalate.
+- ⟶ **Lesson — Type safety is a gate:** `as any` is forbidden. `tsc --noEmit` (typecheck) must pass before every push and stay meaningful. TypeScript is a free regression detector.
+- ⟶ **Lesson — Tests are part of "done":** "Works in the browser" is not enough. typecheck + the relevant test (Vitest / Playwright — the kit ships both) must pass. Never delete or skip a test to go green.
+- ⟶ **Lesson — Escalate on the 2nd failed fix:** if a bug survives one fix attempt, switch to a stronger model and re-diagnose from root cause rather than attempting a third patch on the same model.
+- ⟶ **Lesson — Don't drift from the kit:** the kit ships a test setup (`vitest.config.ts`, `playwright.config.ts`, `npm test` / `test:e2e`). In the BPA build this was lost from `package.json`. Keep the test scripts and config across the project's whole life.

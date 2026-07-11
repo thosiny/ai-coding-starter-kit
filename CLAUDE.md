@@ -32,6 +32,7 @@ docs/
 1. `/init` - Initialize the project: PRD + feature map (run once at the start)
 2. `/write-spec` - Create a full feature spec for one feature
 3. `/architecture` - Design tech architecture (PM-friendly, no code)
+   - Optional: `/wireframe` - sketch & approve the screen layout before building (can ingest existing designs: screenshot, SVG/HTML, PDF, Figma export)
 4. `/frontend` - Build UI components (shadcn/ui first!)
 5. `/backend` - Build APIs, database, RLS policies
 6. `/qa` - Test against acceptance criteria + security audit
@@ -63,6 +64,9 @@ npm test             # Vitest unit/integration tests
 npm run test:e2e     # Playwright E2E tests
 npm run test:all     # Both test suites
 ```
+
+## Engineering Guardrails — Lessons Learned (BPA)   ⟶ full text in .claude/rules/general.md and backend.md
+Hard-won rules from a real build. In short: fix root causes, not symptoms; never weaken a safeguard (RLS, constraints, `as any`) just to pass; keep RLS on and use the service-role client for trusted server writes; migrations are the single source of DB truth; structured LLM output uses tool use, not regex-parsed markers; typecheck + tests are part of "done"; escalate to a stronger model on the 2nd failed fix.
 
 ## Product Context
 
