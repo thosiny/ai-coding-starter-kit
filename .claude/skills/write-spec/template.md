@@ -1,6 +1,7 @@
 # PROJ-X: Feature Name
 
 ## Status: Planned
+**Epic:** EPIC-X
 **Created:** YYYY-MM-DD
 **Last Updated:** YYYY-MM-DD
 
@@ -30,6 +31,25 @@
 - Performance: < 200ms response time
 - Security: Authentication required
 - Browser Support: Chrome, Firefox, Safari
+
+## Arbeitspakete (Stories — dispatchable units)
+<!-- Added by /write-spec for the next 1–2 waves. Story = work package = same artifact.
+     Format: Agenten-System-Blaupause §3.2. DoR: every field filled, criteria observable,
+     UI packages need status "Wireframed" before entering a wave. -->
+
+### Paket PKT-1: <Kurzname>
+- **Story:** Als <Rolle> möchte ich <Ziel>, um <Nutzen>.
+- **Ziel (WAS):**
+- **Abnahmekriterien:** (Verweis auf die Kriterien oben oder eigene Teilmenge)
+- **Berührt:**
+- **Datenbank:**
+- **Nahtstellen:**
+- **Abhängig von:**
+- **Parallel-safe:**
+- **Modell:**
+- **Stufe-A-Szenario:**
+- **Stufe-B-Test:**
+- **Mensch nötig für:**
 
 ## Open Questions
 <!-- Unresolved questions from the spec interview. Close them in /refine when answered. -->

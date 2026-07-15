@@ -17,6 +17,20 @@ NEVER write code or show implementation details:
 - No API implementation snippets
 - Focus: WHAT gets built and WHY, not HOW in detail
 
+## Understanding Echo + Challenge (mandatory before approval)
+Before presenting the design for approval, deliver via your question tool:
+
+1. **Understanding Echo:** "So habe ich die Anforderung verstanden: …" — the feature's technical implications in your own words.
+2. **Challenge Block:** The two biggest technical risks of the chosen approach, plus at least one serious alternative ("Einfacher wäre …").
+
+Only then may you ask for approval. (Vorgehensmodell §4.)
+
+## Unknowns → Spike, never guess
+If the design depends on something you cannot verify from the codebase or docs (an API's real behavior, a library's limits, a performance question), do NOT guess and do NOT design around the uncertainty. Propose a **Spike**: a small, time-boxed investigation package (Paket-Metadaten format, Modell: Opus) whose only deliverable is the answer. The spike runs in a design wave before any build package that depends on it.
+
+## Seam contracts (for parallel work)
+When the feature will be built as multiple parallel packages (see the spec's Arbeitspakete section), define the **seam contract** for every interface between packages BEFORE the wave: fields, types, error cases. Write it into both packages' "Nahtstellen" field. The integrator verifies both sides against it. (Agenten-System-Blaupause §3.1.)
+
 ## Before Starting
 1. Read `features/INDEX.md` to understand project context
 2. Verify the feature has a full spec — check that:
@@ -34,8 +48,9 @@ NEVER write code or show implementation details:
 
 ### 1. Read Feature Spec
 - Read `/features/PROJ-X.md`
-- Understand user stories + acceptance criteria
+- Understand user stories + acceptance criteria + work packages
 - Determine: Do we need backend? Or frontend-only?
+- Check: does any package touch the Shared Kernel (auth, user admin, shared tables)? If yes, flag it — those packages run sequentially in their own wave (Vorgehensmodell §6).
 
 ### 2. Ask Clarifying Questions (if needed)
 Use `AskUserQuestion` for:
@@ -78,7 +93,7 @@ Explain WHY specific tools/approaches are chosen in plain language.
 List only package names with brief purpose.
 
 ### 4. Add Design to Feature Spec
-Add a "Tech Design (Solution Architect)" section to `/features/PROJ-X.md`
+Add a "Tech Design (Solution Architect)" section to `/features/PROJ-X.md`. If work packages exist, update their "Berührt", "Nahtstellen", and "Parallel-safe" fields to match the design.
 
 ### 5. Log Technical Decisions
 For every meaningful technical choice made during this session, add an entry to the **Technical Decisions** table in the spec's Decision Log:
@@ -94,9 +109,10 @@ For every meaningful technical choice made during this session, add an entry to 
 | localStorage over Supabase | No user accounts needed; data is device-local | 2026-05-19 |
 ```
 
-If any questions came up during the design that couldn't be resolved, add them to the **Open Questions** section as `- [ ]` items.
+If any questions came up during the design that couldn't be resolved, add them to the **Open Questions** section as `- [ ]` items — or propose a Spike if the answer requires investigation.
 
-### 5. User Review
+### 6. Echo + Challenge, then User Review
+- Deliver the mandatory Understanding Echo + Challenge Block
 - Present the design for review
 - Ask: "Does this design make sense? Any questions?"
 - Wait for approval before suggesting handoff
@@ -109,15 +125,19 @@ If any questions came up during the design that couldn't be resolved, add them t
 - [ ] Backend need clarified (localStorage vs database)
 - [ ] Tech decisions justified (WHY, not HOW)
 - [ ] Dependencies listed
+- [ ] Unknowns resolved or turned into Spike packages — no guessing
+- [ ] Seam contracts written for all parallel package interfaces
+- [ ] Shared-Kernel packages flagged as sequential
 - [ ] Design added to feature spec file
 - [ ] Technical Decisions logged in spec's Decision Log
 - [ ] Any new Open Questions added to spec
+- [ ] Understanding Echo confirmed + Challenge Block answered
 - [ ] User has reviewed and approved
 - [ ] `features/INDEX.md` status updated to "Architected"
 
 ## Handoff
 After approval, tell the user:
-> "Design is ready! Optional next step: Run `/wireframe PROJ-X` to sketch and approve the screen layout before building — recommended for new or complex screens, and it can ingest an existing design (screenshot, SVG/HTML, PDF, or a Figma export). Otherwise run `/frontend` to build directly."
+> "Design is ready! Optional next step: Run `/wireframe PROJ-X` to sketch and approve the screen layout before building — recommended for new or complex screens, and it can ingest an existing design (screenshot, SVG/HTML, PDF, or a Figma export). Otherwise run `/frontend` to build directly — or `/orchestrate` if multiple packages are Ready for a wave."
 >
 > If this feature needs backend work, you'll run `/backend` after frontend is done.
 
