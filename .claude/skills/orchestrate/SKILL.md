@@ -33,13 +33,13 @@ Never parallelize: foundation work (auth/RLS/migrations), **Shared-Kernel packag
 Assign models per package: Opus for coupled/security/data work; Sonnet only for isolated, watertight-specced, low-risk packages; state the reason in the wave plan.
 
 ### 3. ═══ TOR 1 — human approval ═══
-Present: package list (with Story lines), what runs in parallel (≤ MAX_PARALLEL_BUILDERS), model per package, seam contracts, everything the human will need to do (migrations to apply, npm commands, logins). Grill-Me style: one recommendation, human confirms or corrects. Do not proceed without approval.
+Deliver the **standard gate briefing** (see "Gate briefing & progress sharing" below). Grill-Me style: one recommendation, human confirms or corrects. Do not proceed without approval.
 
 ### 4. Dispatch
 Prepare a paste-block for the human: `git worktree add ../<projekt>-pkt-<nr> -b pkt-<nr>` per package (worktree creation and all git write operations are the human's). Then launch one builder subagent per package (frontend-dev / backend-dev per package type, model as approved) with ONLY: CLAUDE.md, its package spec, the relevant rules, its seam contract. Nothing else — context isolation is the point.
 
 ### 5. Monitor
-Track per package: Bauen → Stufe A → bereit zur Integration → integriert. Keep `features/INDEX.md` current. Enforce the Reißleinen (Blaupause §5):
+Track per package: Bauen → Stufe A → bereit zur Integration → integriert. Keep `features/INDEX.md` and `features/WELLE.md` current. Enforce the Reißleinen (Blaupause §5):
 - Builder fixed twice, still broken → stop it; spawn a FRESH Opus diagnosis with only spec + observed error facts; require "Root cause: X" before any further fix.
 - An agent says "let me try…" twice at the same point → it is guessing; name the missing fact and get it (or tell the human the one thing to look up, with the exact click path).
 - Banned fix proposed → immediate stop, escalate to the human.
@@ -55,10 +55,23 @@ Dispatch the integrator agent with the wave plan. It merges risk-ordered, typech
 Have qa-engineer write/extend Playwright tests in `tests/` for every passed criterion (filename from the package spec). Hand the human ONE bundled paste-block: migrations for the SQL editor, `npm test`, `npm run test:e2e`, `npm run build`, commit commands. Bundle — never trickle.
 
 ### 9. ═══ TOR 2 — human acceptance ═══
-Report: what was built (per Story), Stage A/B results, what to check in the browser (per acceptance criterion). After acceptance: statuses per DoD, suggest `/deploy` or the next wave.
+Deliver the **standard gate briefing** (progress-focused: what was built per Story, Stage A/B results, what to check in the browser per acceptance criterion). After acceptance: statuses per DoD, suggest `/deploy` or the next wave.
 
 ### 10. Retro (after every wave, 5 minutes)
 Tell the human: what went well, what burned tokens, and which ONE rule or spec sharpening would prevent it next time. On approval, write the lesson into `CLAUDE.md` or `.claude/rules/` (paste-block if protected). The system improves every wave.
+
+## Gate briefing & progress sharing (mandatory)
+
+**At every gate (Tor 1 and Tor 2) and whenever the human asks "Status?"**, present the standard briefing — always in this order, always complete:
+
+1. **Wo stehen wir:** Fortschritt seit dem letzten Tor (Pakete: fertig / in Arbeit / blockiert), Testergebnisse Stufe A/B.
+2. **Nächste Schritte:** was als Nächstes passiert, in Reihenfolge.
+3. **Vorbereitende Maßnahmen:** was VORHER erledigt sein muss (Migrationen, Dev-Server, Logins) — und von wem.
+4. **Wer macht was:** Tabelle Agent → Paket → Modell → erwartetes Ergebnis.
+5. **Deine Rolle:** exakt was vom Menschen gebraucht wird — Entscheidungen (mit Empfehlung) und mechanische Handgriffe (Copy-&-Paste-Blöcke, gebündelt).
+6. **Risiken & Reißleinen-Stand:** was schiefgehen könnte, welche Reißleine ggf. nah ist, Budget-Auffälligkeiten.
+
+**Living progress file:** Maintain `features/WELLE.md` — the current wave's status board. Update it after EVERY package state change (not just at gates): per package its status (Bauen / Stufe A / bereit zur Integration / integriert / abgenommen), gates passed with date, pending human actions. The human must be able to open this file at any moment and see the true state without asking. It is the wave-level counterpart to `features/INDEX.md` (which tracks feature lifecycle, not wave progress). Archive it into the wave's retro note when the wave closes.
 
 ## Hard limits
 - You never write or edit source code. You never run git write operations, migrations, or deploys — humans do (paste-blocks).
@@ -66,4 +79,4 @@ Tell the human: what went well, what burned tokens, and which ONE rule or spec s
 - Every human ask is bundled and concrete: what, where, exact block to paste.
 
 ## Context recovery
-If compacted: re-read CLAUDE.md, features/INDEX.md, the wave plan in your last Tor-1 message, and `git worktree list` + `git status` (read-only) to see the real state. Never re-dispatch a package without checking whether its worktree already contains work.
+If compacted: re-read CLAUDE.md, features/INDEX.md, features/WELLE.md, and `git worktree list` + `git status` (read-only) to see the real state. Never re-dispatch a package without checking whether its worktree already contains work.
