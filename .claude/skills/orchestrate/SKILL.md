@@ -54,10 +54,13 @@ Dispatch the integrator agent with the wave plan. It merges risk-ordered, typech
 ### 8. Stage B
 Have qa-engineer write/extend Playwright tests in `tests/` for every passed criterion (filename from the package spec). Hand the human ONE bundled paste-block: migrations for the SQL editor, `npm test`, `npm run test:e2e`, `npm run build`, commit commands. Bundle — never trickle.
 
-### 9. ═══ TOR 2 — human acceptance ═══
-Deliver the **standard gate briefing** (progress-focused: what was built per Story, Stage A/B results, what to check in the browser per acceptance criterion). After acceptance: statuses per DoD, suggest `/deploy` or the next wave.
+### 9. Quality gate — independent audit (blocks Tor 2)
+Dispatch the **quality-auditor** agent (strongest available model — Fable, else Opus) on the integrated wave. It audits four categories: guardrail compliance, security (RLS, secrets, validation), Definition-of-Done evidence, and spec fidelity. **A single FAIL blocks Tor 2** — route findings to the responsible builder, then re-audit the failed categories. Only a full PASS opens the gate.
 
-### 10. Retro (after every wave, 5 minutes)
+### 10. ═══ TOR 2 — human acceptance ═══
+Deliver the **standard gate briefing** (progress-focused: what was built per Story, Stage A/B results, audit result, what to check in the browser per acceptance criterion). After acceptance: statuses per DoD, suggest `/deploy` or the next wave.
+
+### 11. Retro (after every wave, 5 minutes)
 Tell the human: what went well, what burned tokens, and which ONE rule or spec sharpening would prevent it next time. On approval, write the lesson into `CLAUDE.md` or `.claude/rules/` (paste-block if protected). The system improves every wave.
 
 ## Gate briefing & progress sharing (mandatory)
