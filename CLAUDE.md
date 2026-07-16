@@ -47,6 +47,10 @@ Use `/refine PROJ-X` at any point to revisit and improve an existing feature spe
 
 All features tracked in `features/INDEX.md`. Every skill reads it at start and updates it when done. Feature specs live in `features/PROJ-X-name.md`.
 
+## Golden Thread
+
+`docs/Golden-Thread.md` (template: `docs/Golden-Thread-Template.md`) is the visual end-to-end story of the app: every journey stage mapped to epics, features (PROJ), and requirements. `/init` creates it; whoever adds a feature adds its row/box. It shows structure and references only — **status lives exclusively in `features/INDEX.md`** (never duplicate it here).
+
 ## Key Conventions
 
 - **Feature IDs:** PROJ-1, PROJ-2, etc. (sequential)

@@ -238,6 +238,35 @@ MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2
 
 ---
 
+## 8. Betriebsmodus B: Cowork-Direktbetrieb (ein Chat) ⟶ NEU 15.07.2026
+
+**Was:** Statt drei Fenstern (Claude Code + Sparring-Chat + du als Bote dazwischen) läuft der Orchestrator **direkt in einer Cowork-Sitzung auf Opus**, mit der du sprichst. Er führt selbst aus, was früher über dich lief:
+
+| Tätigkeit | Modus A (Claude Code) | Modus B (Cowork-Direktbetrieb) |
+|-----------|----------------------|-------------------------------|
+| Specs lesen/schreiben, INDEX/WELLE pflegen | Orchestrator | Orchestrator (direkt) |
+| Builder starten | Unter-Agenten in Claude Code | **Unter-Agenten in Cowork, je eigener Worktree** |
+| typecheck | Sandbox | Sandbox (direkt) |
+| Git: Branches, lokale Commits | du (Paste-Block) | **Orchestrator (Sandbox-Shell im Projektordner)** |
+| Stufe A (Browser-Test) | qa-explorer via Dev-Server | qa-explorer via **Claude in Chrome** (Dev-Server auf Mac oder Vercel-Preview) |
+| Werkzeug-Freigaben | Terminal-Dialoge | **Klick-Freigaben in Cowork** (kein Bewerten von Befehlen nötig) |
+
+**Was beim Menschen bleibt (abschließende Liste — alles andere läuft durch):**
+1. Die Tore (0/D/1/2/R) — gewollte Entscheidungen mit Briefing. Dazu: Risiko-Validierung, Änderungen am Entwicklungsansatz, Fable-Eskalationen, Requirements-Input, End-User-Test.
+2. Secrets & Passwörter — immer.
+3. `git push` — deine GitHub-Anmeldung liegt auf dem Mac; Push löst zudem das Vercel-(Preview-)Deployment aus (Governance). Ein gebündelter Befehl pro Welle.
+4. Klick-Freigaben für Werkzeuge, die Cowork anfragt (einmalige „immer erlauben"-Wahl reduziert das schnell).
+
+**Was der Orchestrator ausdrücklich NICHT an den Menschen delegiert (Autonomie-Protokoll, 16.07.):** SQL in den Supabase-SQL-Editor kopieren und Ergebnisse zurückmelden (macht er selbst per Browser-Steuerung), Konsole/Netzwerk/Vercel-Logs auslesen (Browser-Steuerung), Dev-Server-Pflicht (bevorzugt: Stufe A gegen die Vercel-Preview-URL nach dem Wellen-Push), und A/B-Entscheidungen mit klarer Empfehlung — dort gilt **Ankündigen-und-Weiterlaufen**: „Ich mache weiter in Reihenfolge 1-2-3 — sag Stopp" statt Warten auf Antwort. Außerdem: keine PROJ-Nummer ohne Klartext-Etikett, Status-Icons im Golden Thread pflegt er synchron mit INDEX.
+
+**Sandbox-Probe beim Start (Pflicht):** Die Cowork-Sandbox kann nicht alles, was dein Mac kann. Der Orchestrator testet zu Sitzungsbeginn einmal: `npm install`? `npm test`? Dev-Server + Supabase-Verbindung? Playwright? Was fehlschlägt, läuft im Rückfall über dich (gebündelter Paste-Block) oder über Vercel-Preview-Deployments (Browser-Tests gegen die Preview-URL statt localhost). Das Ergebnis der Probe hält er in `features/WELLE.md` fest.
+
+**Wann welcher Modus:** B ist der Standard, wenn du aktiv dabei bist — direkter Dialog, keine Botenrolle. A (Claude Code im Terminal) bleibt für lange autonome Läufe ohne dich und als Rückfallebene. Beide nutzen dieselben Dateien (Specs, INDEX, WELLE) — ein Wechsel ist jederzeit verlustfrei möglich, weil der Stand in Dateien lebt, nicht im Chat.
+
+**Modell im Modus B:** Orchestrator auf **Opus** (Alltag). Fable nur als Quality-Auditor und für Systemänderungen/Eskalationen — so bleiben die Fable-Credits geschont.
+
+---
+
 ## Die Kernaussagen auf einen Blick
 
 ```

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Storyboard — visuelle Journey</title>
+<!--
+  STORYBOARD (Vorlage — als docs/Storyboard.html ins Projekt kopieren): zeigt die App-Journey als Bild.
+  Zwei Ansichten: ÜBERSICHT (alle Stages auf einen Blick, nach Phasen gruppiert,
+  mit Wireframe-Miniaturen) und EINZELANSICHT (durchblättern in voller Größe).
+  Pflege: /wireframe trägt nach Freigabe jedes Features einen Eintrag ins
+  `stages`-Manifest unten ein. Reihenfolge/Verweise: docs/Golden-Thread.md.
+  Selbst-enthalten: keine Abhängigkeiten, direkt im Browser zu öffnen.
+-->
+<style>
+  body { margin:0; font-family:-apple-system,"Segoe UI",sans-serif; background:#f4f4f5; color:#18181b; }
+  header { padding:14px 20px; background:#18181b; color:#fafafa; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .hint { font-size:12px; opacity:.7; }
+  header .viewtoggle { margin-left:auto; display:flex; gap:6px; }
+  header .viewtoggle button { border:1px solid #52525b; background:transparent; color:#fafafa; border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  header .viewtoggle button.active { background:#fafafa; color:#18181b; }
+
+  /* ── Übersicht ── */
+  #overview { padding:20px; }
+  #overview h2 { font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:#52525b; margin:26px 0 12px; border-bottom:1px solid #e4e4e7; padding-bottom:6px; }
+  #overview h2:first-child { margin-top:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid #e4e4e7; border-radius:10px; overflow:hidden; cursor:pointer; transition:box-shadow .15s; display:flex; flex-direction:column; }
+  .card:hover { box-shadow:0 4px 14px rgba(0,0,0,.10); }
+  .card .meta { padding:10px 12px 4px; font-size:11px; color:#a1a1aa; }
+  .card .title { padding:0 12px; font-size:13px; font-weight:600; }
+  .card .desc { padding:4px 12px 10px; font-size:12px; color:#52525b; min-height:30px; }
+  .thumb { height:170px; background:#fafafa; border-top:1px solid #f0f0f1; position:relative; overflow:hidden; }
+  .thumb iframe { width:1200px; height:780px; border:0; transform:scale(0.235); transform-origin:top left; pointer-events:none; background:#fff; }
+  .thumb .placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#a1a1aa; font-size:12px; border:2px dashed #e4e4e7; margin:10px; border-radius:8px; }
+
+  /* ── Einzelansicht ── */
+  #single { display:none; }
+  nav { display:flex; gap:6px; padding:10px 20px; flex-wrap:wrap; background:#fff; border-bottom:1px solid #e4e4e7; }
+  nav button { border:1px solid #d4d4d8; background:#fafafa; border-radius:6px; padding:6px 10px; font-size:12px; cursor:pointer; }
+  nav button.active { background:#18181b; color:#fff; border-color:#18181b; }
+  nav button.missing { opacity:.45; }
+  .stagebar { padding:12px 20px; background:#fff; border-bottom:1px solid #e4e4e7; }
+  .stagebar b { font-size:14px; }
+  .stagebar p { margin:4px 0 0; font-size:13px; color:#52525b; }
+  .frame { padding:16px 20px; }
+  .frame iframe { width:100%; height:70vh; border:1px solid #d4d4d8; border-radius:8px; background:#fff; }
+  .frame .empty { padding:40px 20px; text-align:center; color:#71717a; font-size:14px; border:2px dashed #e4e4e7; border-radius:8px; }
+  .pager { display:flex; justify-content:space-between; padding:0 20px 20px; }
+  .pager button { border:1px solid #d4d4d8; background:#fff; border-radius:6px; padding:8px 14px; font-size:13px; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 Storyboard — die App als Bildergeschichte</h1>
+  <span class="hint">Verweise: docs/Golden-Thread.md · Status: features/INDEX.md</span>
+  <div class="viewtoggle">
+    <button id="btnOverview" class="active" onclick="setView('overview')">Übersicht</button>
+    <button id="btnSingle" onclick="setView('single')">Einzelansicht</button>
+  </div>
+</header>
+
+<div id="overview"></div>
+
+<div id="single">
+  <nav id="nav"></nav>
+  <div class="stagebar" id="stagebar"></div>
+  <div class="frame" id="frame"></div>
+  <div class="pager">
+    <button onclick="go(-1)">← Vorherige Stage</button>
+    <button onclick="go(1)">Nächste Stage →</button>
+  </div>
+</div>
+
+<script>
+/* ── PHASEN: Beschriftung je Stage-Präfix (vor dem Punkt). ── */
+const phases = {
+  "1": "Stage-Gruppe 1 — <beschriften>",
+  "2": "Stage-Gruppe 2 — <beschriften>"
+};
+
+/* ── MANIFEST: /wireframe pflegt diese Liste nach jeder Freigabe. ──
+   id · stage (Nummer aus dem Golden Thread) · title · desc ·
+   file: Pfad zum Wireframe (relativ zu diesem Dokument) oder null            */
+const stages = [
+  // Beispiel:
+  // { id:"PROJ-3", stage:"1.2", title:"Onboarding", desc:"Der Nutzer legt sein Profil an.", file:"../wireframes/PROJ-3-onboarding.html" },
+];
+
+stages.sort((a,b)=>String(a.stage).localeCompare(String(b.stage),undefined,{numeric:true}));
+let cur = 0;
+
+function setView(v){
+  document.getElementById('overview').style.display = v==='overview' ? 'block' : 'none';
+  document.getElementById('single').style.display   = v==='single'   ? 'block' : 'none';
+  document.getElementById('btnOverview').classList.toggle('active', v==='overview');
+  document.getElementById('btnSingle').classList.toggle('active', v==='single');
+  if (v==='single') renderSingle();
+}
+
+function renderOverview(){
+  const ov = document.getElementById('overview');
+  if (!stages.length){ ov.innerHTML = '<div style="padding:40px;text-align:center;color:#71717a">Noch keine Einträge. /wireframe trägt hier nach jeder Freigabe die Stage ein.</div>'; return; }
+  let html = '', lastPhase = null;
+  stages.forEach((s,i)=>{
+    const ph = String(s.stage).split('.')[0];
+    if (ph !== lastPhase){
+      if (lastPhase !== null) html += '</div>';
+      html += `<h2>${phases[ph] || 'Stage-Gruppe '+ph}</h2><div class="grid">`;
+      lastPhase = ph;
+    }
+    const thumb = s.file
+      ? `<iframe src="${s.file}" loading="lazy" scrolling="no" tabindex="-1"></iframe>`
+      : `<div class="placeholder">Wireframe folgt (Tor D offen)</div>`;
+    html += `<div class="card" onclick="openSingle(${i})">
+      <div class="meta">Stage ${s.stage} · ${s.id}</div>
+      <div class="title">${s.title}</div>
+      <div class="desc">${s.desc||''}</div>
+      <div class="thumb">${thumb}</div>
+    </div>`;
+  });
+  html += '</div>';
+  ov.innerHTML = html;
+}
+
+function openSingle(i){ cur=i; setView('single'); }
+
+function renderSingle(){
+  const nav = document.getElementById('nav'), bar = document.getElementById('stagebar'), frame = document.getElementById('frame');
+  if (!stages.length){ frame.innerHTML = '<div class="empty">Noch keine Einträge.</div>'; return; }
+  nav.innerHTML = stages.map((s,i)=>`<button class="${i===cur?'active':''} ${s.file?'':'missing'}" onclick="cur=${i};renderSingle()">${s.stage} · ${s.id}</button>`).join('');
+  const s = stages[cur];
+  bar.innerHTML = `<b>Stage ${s.stage} — ${s.title}</b> <span style="color:#a1a1aa">(${s.id})</span><p>${s.desc||''}</p>`;
+  frame.innerHTML = s.file ? `<iframe src="${s.file}"></iframe>` : `<div class="empty">Für diese Stage existiert noch kein Wireframe.</div>`;
+}
+function go(d){ cur=Math.min(Math.max(cur+d,0),stages.length-1); renderSingle(); }
+
+renderOverview();
+</script>
+</body>
+</html>

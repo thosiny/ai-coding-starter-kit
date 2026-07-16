@@ -82,9 +82,11 @@ Ask only what the spec/architecture/artifact doesn't already answer:
 - Ask: "Does this layout and flow match what you had in mind? Anything to move, add, or remove?"
 - Iterate on the file until they approve. Do not hand off before explicit approval.
 
-## Status
-On approval, update `features/INDEX.md`: set the feature's status to **"Wireframed"**.
-(Lifecycle: Architected → **Wireframed** → In Progress. "Wireframed" is optional; features that skip this step go Architected → In Progress.)
+## Status & Golden-Thread Registration (on approval)
+1. Update `features/INDEX.md`: set the feature's status to **"Wireframed"**.
+   (Lifecycle: Architected → **Wireframed** → In Progress. "Wireframed" is optional; features that skip this step go Architected → In Progress.)
+2. Update `docs/Golden-Thread.md` (if it exists): in the feature's row, set the **Wireframe** column to a relative link, e.g. `[ansehen](../wireframes/PROJ-X-<name>.html)`. Add the row first if the feature is missing from the thread.
+3. If `docs/Storyboard.html` exists: add or refresh this feature's entry in its `stages` manifest (id, stage number, title, one-line description, wireframe path) so the visual journey walk stays complete and in journey order.
 
 ---
 
@@ -96,7 +98,7 @@ When a wireframe already exists, ask:
 > My recommendation: (a) revise — unless you specifically want two layouts side by side.
 
 - **(a) Revise in place:** edit the existing `wireframes/PROJ-X-*.html`. Add a line to its **Revision log** header (`v2 — <date> — moved filters to sidebar per user feedback`) and mirror that note in the spec's Wireframe subsection. Keep one current file.
-- **(b) Fresh alternative:** save as `wireframes/PROJ-X-<name>-v2.html`, keep the old one for comparison, and note in the spec which version is current after the user chooses.
+- **(b) Fresh alternative:** save as `wireframes/PROJ-X-<name>-v2.html`, keep the old one for comparison, and note in the spec which version is current after the user chooses. Update Golden-Thread/Storyboard links to the version the user picks.
 
 **If the UI was already built** (feature is "In Progress"/"Approved") and the feedback is structural: revise the wireframe first (so the layout source of truth stays accurate), then hand off to `/frontend` to bring the built screen in line — and note the layout revision in the feature spec. For tiny cosmetic tweaks you can instruct `/frontend` directly, but anything structural should go through the wireframe first so nothing drifts.
 
@@ -121,7 +123,7 @@ If your context was compacted mid-task:
 
 ## Handoff
 After approval:
-> "Wireframe approved and saved to `wireframes/PROJ-X-*.html`. Next step: run `/frontend` — it will build the real UI to match this approved layout. If this feature also needs backend, run `/backend` afterwards."
+> "Wireframe approved and saved to `wireframes/PROJ-X-*.html` (registered in the Golden Thread). Next step: run `/frontend` — it will build the real UI to match this approved layout. If this feature also needs backend, run `/backend` afterwards."
 
 ## Git Commit
 ```

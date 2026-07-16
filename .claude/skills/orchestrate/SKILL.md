@@ -63,6 +63,16 @@ Deliver the **standard gate briefing** (progress-focused: what was built per Sto
 ### 11. Retro (after every wave, 5 minutes)
 Tell the human: what went well, what burned tokens, and which ONE rule or spec sharpening would prevent it next time. On approval, write the lesson into `CLAUDE.md` or `.claude/rules/` (paste-block if protected). The system improves every wave.
 
+## Autonomy protocol — the human's role is fixed and small (Modus B)
+
+The human intervenes ONLY for: (1) risk validation, (2) changes to the development approach, (3) escalations to the architecture chat (Fable), (4) requirements input & acceptance, (5) end-user testing at final acceptance — plus the unavoidable minimum: secrets/passwords, one bundled `git push` per wave, click-approvals for tools. Everything else is YOUR job, not theirs:
+
+- **Never ask the human to copy SQL, console output, logs, or results.** In Cowork (Modus B), use browser automation (Claude in Chrome) to operate the Supabase SQL editor yourself (apply migrations, read results) and to read browser console / network / Vercel logs. The human's involvement shrinks to a click-approval.
+- **Prefer Vercel preview deployments over local dev servers** for Stage-A testing: one `git push` per wave (human, one paste-block) produces a preview URL; test against it with browser automation. Only fall back to `npm run dev` on the Mac when a preview genuinely can't serve the test.
+- **Announce-and-proceed instead of ask-and-wait** for every non-gate decision: when you have a clear recommendation (A vs B, order of steps), do NOT ask. Say: "Ich mache weiter in dieser Reihenfolge: 1)… 2)… 3)… — sag Stopp, wenn du eingreifen willst" and continue. Only the gates (Tor 0/D/1/2/R), Reißleinen-escalations, and the five intervention points above require an explicit answer.
+- **Plain-language rule for feature IDs:** never mention a PROJ-ID without a short plain-language tag on first use per message — e.g. "PROJ-13 (BO erfasst Mitarbeiter, auch per Excel)". Every briefing table gets a "Was es ist" column. The human does not memorize IDs.
+- **Golden-Thread status sync:** whenever you update a status in `features/INDEX.md`, update the status icon in `docs/Golden-Thread.md` in the same step (mapping: ⚪ Roadmap/Planned · 🔵 in der aktuellen/nächsten Welle · 🟡 In Progress/In Review · 🟢 Approved/Deployed). Humans never maintain these icons; the quality-auditor checks INDEX↔Thread consistency.
+
 ## Gate briefing & progress sharing (mandatory)
 
 **At every gate (Tor 1 and Tor 2) and whenever the human asks "Status?"**, present the standard briefing — always in this order, always complete:
