@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPA-Agent — Bauplan-Landkarte</title>
+<style>
+  :root{
+    --gruen:#22c55e; --gelb:#eab308; --blau:#3b82f6; --grau:#94a3b8;
+    --ink:#1e293b; --muted:#64748b; --line:#cbd5e1; --card:#ffffff; --head:#e5e7eb; --bg:#f8fafc;
+    --wave:#2563eb; --indigo:#6366f1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background-image:radial-gradient(var(--line) 1px, transparent 1px);background-size:22px 22px;}
+  .wrap{max-width:1440px;margin:0 auto;padding:28px 24px 90px;}
+  header.top{text-align:center;margin-bottom:8px;}
+  .roothead{display:inline-block;background:var(--card);border:2px solid var(--ink);border-radius:14px;
+    padding:12px 28px;font-size:20px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+  .sub{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 4px;}
+
+  .legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px;font-size:13px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:0 0 auto;border:1px solid rgba(0,0,0,.12);}
+  .d-gruen{background:var(--gruen)} .d-gelb{background:var(--gelb)} .d-blau{background:var(--blau)}
+  .d-backlog{background:#cbd5e1;border:1px solid #9aa7b8}
+  .d-next{background:#e0e7ff;border:1.5px dashed var(--indigo)}
+  .d-road{background:#ffffff;border:1.5px dashed #94a3b8}
+  .wavepill{display:inline-block;background:var(--wave);color:#fff;font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px;vertical-align:middle;}
+  .wavepill.now{background:#16a34a;}
+  .releasehint{text-align:center;font-size:12px;color:var(--muted);margin:2px 0 4px;}
+  .releasehint b{color:var(--ink);}
+
+  details.statuskey{max-width:1000px;margin:8px auto 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:12.5px;color:var(--muted);}
+  details.statuskey summary{cursor:pointer;font-weight:600;color:var(--ink);}
+  .statuskey ul{margin:8px 0 2px;padding-left:6px;list-style:none;}
+  .statuskey li{margin:5px 0;display:flex;gap:8px;align-items:flex-start;}
+  .statuskey b{color:var(--ink);}
+
+  .dndbar{max-width:1000px;margin:0 auto 18px;text-align:center;font-size:12.5px;color:var(--muted);background:#eef2ff;border:1px solid #d7dcfb;border-radius:10px;padding:8px 14px;}
+  .dndbar b{color:var(--indigo);}
+
+  .cols{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:start;}
+  .colhead{background:var(--head);border:1px solid var(--line);border-radius:12px;padding:12px 10px;
+    text-align:center;font-weight:700;font-size:15px;}
+  .colhead small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:3px;}
+  .bar{width:2px;height:16px;background:var(--line);margin:0 auto;}
+  .tiles{display:flex;flex-direction:column;gap:8px;}
+  .zone{display:flex;flex-direction:column;gap:10px;min-height:20px;padding:2px;border-radius:10px;transition:background .1s,outline .1s;}
+  .zone.dragover{outline:2px dashed var(--indigo);outline-offset:1px;background:rgba(99,102,241,.06);}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);cursor:grab;transition:box-shadow .12s, transform .12s, border-color .12s;}
+  .tile:hover{box-shadow:0 4px 12px rgba(37,99,235,.16);transform:translateY(-1px);border-color:#94a3b8;}
+  .tile:active{cursor:grabbing;}
+  .tile.dragging{opacity:.45;}
+  .tile .id{font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .tile .nm{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35;}
+  .tile .st{font-size:11px;margin-top:6px;color:var(--ink);opacity:.75;}
+  .tile.iswave{border-color:var(--wave);box-shadow:0 0 0 1px var(--wave) inset, 0 2px 8px rgba(37,99,235,.14);}
+  .tile.iswave-now{border-color:#16a34a;box-shadow:0 0 0 1px #16a34a inset, 0 2px 8px rgba(22,163,74,.16);}
+  .tile.next{background:#f5f6ff;border-style:dashed;border-color:#a5b4fc;}
+  .tile.road{background:#fbfcfe;border-style:dashed;opacity:.92;}
+  .tile.moved{outline:2px solid var(--indigo);outline-offset:1px;}
+
+  .divider{display:flex;align-items:center;gap:8px;margin:8px 2px 0;color:#94a3b8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line);}
+  .divider.next{color:var(--indigo);}
+  .divider.next::before,.divider.next::after{background:#c7cbf5;}
+  .ghost{border:1.5px dashed #c7cbf5;border-radius:12px;padding:9px 12px;text-align:center;font-size:11px;color:#8b90c7;background:#fafaff;}
+
+  .hint{text-align:center;color:var(--muted);font-size:12px;margin:16px 0 10px;}
+
+  /* Pending panel */
+  .pending{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;width:min(720px,92vw);
+    background:#fff;border:1px solid #c7cbf5;border-radius:14px;box-shadow:0 12px 40px rgba(37,99,235,.22);padding:14px 18px;}
+  .pending-head{font-weight:700;font-size:14px;color:var(--indigo);margin-bottom:6px;}
+  .pending ul{margin:4px 0 10px;padding-left:18px;font-size:13px;max-height:130px;overflow:auto;}
+  .pending li{margin:3px 0;}
+  .pending-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .pending button{border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+  .pending button.primary{background:var(--indigo);color:#fff;}
+  .pending button.primary:hover{background:#4f46e5;}
+  .pending button.ghostbtn{background:#f1f5f9;color:var(--muted);}
+  .pending button.ghostbtn:hover{background:#e2e8f0;}
+  .pending-hint{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.5;}
+  .copied{color:#16a34a;font-weight:700;}
+
+  /* Overlay */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .overlay.open{display:flex;}
+  .modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:85vh;overflow:auto;}
+  .modal h2{margin:0 0 2px;font-size:19px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .modal .mjourney{color:var(--muted);font-size:12.5px;margin-bottom:14px;}
+  .modal .row{display:flex;gap:10px;padding:8px 0;border-top:1px solid #eef2f7;font-size:13.5px;}
+  .modal .row .k{flex:0 0 130px;color:var(--muted);font-weight:600;}
+  .modal .row .v{flex:1;}
+  .modal .desc{margin:14px 0 4px;font-size:14px;line-height:1.5;}
+  .modal .close{float:right;border:none;background:#f1f5f9;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer;color:var(--muted);}
+  .modal .close:hover{background:#e2e8f0;}
+  .badge{font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px;}
+
+  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6;}
+  @media(max-width:1000px){.cols{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="roothead">🧭 BPA-Agent — Bauplan-Landkarte</div>
+  </header>
+  <div class="sub">Was ist gebaut, was läuft, was ist offen — entlang der User Journeys.
+    Stand: <strong>21. Juli 2026</strong> · Status-Quelle: <code>features/INDEX.md</code> (eine Wahrheit)</div>
+
+  <div class="legend">
+    <span><i class="dot d-gruen"></i> Fertig &amp; abgenommen</span>
+    <span><i class="dot d-gelb"></i> In Arbeit / gebaut</span>
+    <span><i class="dot d-blau"></i> Geplant — aktuelle/nächste Welle</span>
+    <span><i class="dot d-backlog"></i> Release-Backlog</span>
+    <span><i class="dot d-next"></i> Next Release</span>
+    <span><i class="dot d-road"></i> Roadmap (späteres Release)</span>
+    <span><i class="wavepill now">▶ Aktuelle Welle</i> = gerade im Bau</span>
+    <span><i class="wavepill">Nächste Welle</i> = als Nächstes dran</span>
+  </div>
+  <div class="releasehint">Drei Ebenen je Spalte: oben <b>aktuelles Release</b> &nbsp;·&nbsp; Mitte <b>Next Release</b> &nbsp;·&nbsp; unten <b>Roadmap</b> — je durch eine dünne Linie getrennt.</div>
+
+  <details class="statuskey">
+    <summary>Was bedeuten die Status-Texte &amp; die drei Release-Ebenen? (Detail-Legende)</summary>
+    <ul>
+      <li><i class="dot d-gruen"></i><span><b>Approved</b> — abgenommen (Tor 2). Zusätze wie „(Excel-Test offen)" = kleine dokumentierte Restpunkte, die die Abnahme nicht blockieren.</span></li>
+      <li><i class="dot d-gelb"></i><span><b>In Review</b> — Code gebaut, formale Abnahme steht aus. <b>In Review (Basis gebaut)</b> — Grundgerüst steht, Ausbau folgt. <b>In Review (teilweise)</b> — nur ein Teil ist gebaut.</span></li>
+      <li><i class="dot d-blau"></i><span><b>Wireframed (Tor D ✅)</b> — Design freigegeben, baufertig. <b>Planned → Tor D</b> — Spec fertig, Design-Freigabe steht noch aus. Marke <span class="wavepill now">▶ Aktuelle Welle</span> = wird gerade gebaut · <span class="wavepill">Nächste Welle</span> = als Nächstes dran (der Orchestrator setzt die Marke beim Wellen-Dispatch).</span></li>
+      <li><i class="dot d-backlog"></i><span><b>Release-Backlog</b> — im <b>aktuellen Release</b> vorgesehen, noch nicht eingeplant/gebaut/abgenommen. Enthält per Default <b>Bug-Fixes an bereits gebauten Features</b> — sonst ist das Release nicht abnehmbar (Ausnahme nur auf Ansage des Menschen).</span></li>
+      <li><i class="dot d-next"></i><span><b>Next Release</b> — dem <b>nächsten Release</b> zugeordnet (gestrichelter Rahmen). Spätestens vor der letzten Welle des aktuellen Releases zusammenstellen.</span></li>
+      <li><i class="dot d-road"></i><span><b>Roadmap</b> — <b>späteres Release</b>, noch keinem konkreten Release zugeordnet.</span></li>
+    </ul>
+  </details>
+
+  <div class="dndbar">↕ <b>Umplanen per Drag &amp; Drop:</b> Kachel in eine andere Release-Ebene ziehen. Unten sammeln sich die Änderungen → <b>„Für Cowork kopieren"</b> und in den Chat einfügen. Ich prüfe sie dann (Bug-Fix-Regel, Abhängigkeiten) und bestätige oder challenge, bevor <code>INDEX.md</code> und die Karte aktualisiert werden.</div>
+
+  <div class="cols" id="cols">
+
+    <!-- ADMIN -->
+    <div class="col">
+      <div class="colhead">Admin Journey<small>Phase 0 — Setup</small></div>
+      <div class="bar"></div>
+      <div class="tiles">
+        <div class="zone" data-tier="current">
+          <div class="tile" draggable="true" data-id="PROJ-12" data-name="APQC-Codes erhalten (Framework-Review)" data-journey="Admin Journey · Phase 0" data-status="Approved (Code; Datentest → PROJ-25)" data-color="gruen" data-wave="" data-deps="PROJ-3" data-desc="Beim Bearbeiten des Prozessmodells bleiben die Standard-Nummern (APQC) korrekt. Code abgenommen; finaler Datentest hängt an PROJ-25.">
+            <div class="id"><i class="dot d-gruen"></i>PROJ-12</div><div class="nm">APQC-Codes erhalten (Framework-Review)</div><div class="st">Approved (Datentest → PROJ-25)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-2" data-name="Sitzungen &amp; Teilnehmer, BO-Einladung" data-journey="Admin Journey · Phase 0" data-status="In Review (gebaut)" data-color="gelb" data-wave="" data-deps="PROJ-1" data-desc="Der Berater legt Projekte an, lädt Business Owner ein und verschickt die Einladung per E-Mail (Resend). Kern gebaut, Abnahme offen.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-2</div><div class="nm">Sitzungen &amp; Teilnehmer, BO-Einladung</div><div class="st">In Review (gebaut)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-25" data-name="APQC-Tiefendaten (echte PCF-Prozesse)" data-journey="Admin Journey · Phase 0" data-status="Release-Backlog (schließt PROJ-12-Datenlücke)" data-color="backlog" data-wave="" data-deps="PROJ-12" data-desc="Lädt echte Level-3-Prozesse und schließt die Datenlücke aus PROJ-12. Ohne echte Daten ist der PROJ-12-Endtest (und damit die Abnahme) nicht abschließbar → aktuelles Release.">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-25</div><div class="nm">APQC-Tiefendaten (echte PCF-Prozesse)</div><div class="st">Release-Backlog (PROJ-12-Datenlücke)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-43" data-name="Admin-Navigation & Einstellungs-Hub" data-journey="Admin Journey · Phase 0" data-status="Release-Backlog → /write-spec" data-color="backlog" data-wave="" data-deps="PROJ-2, PROJ-21, PROJ-22" data-desc="Klare Admin-Menüstruktur: Neues Projekt starten, Aktuelles Projekt bearbeiten (Projektliste), Einstellungen (Untermenü: KI-Modellauswahl=PROJ-21, KI-Tokenverbrauch=PROJ-22, Benutzer-Konfiguration=Next Release, Kommunikation=Future). Rahmt PKT-3.">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-43</div><div class="nm">Admin-Navigation & Einstellungs-Hub</div><div class="st">Release-Backlog → /write-spec</div></div>
+        </div>
+        <div class="divider next">Next Release</div>
+        <div class="zone" data-tier="next"></div>
+        <div class="divider">Roadmap · späteres Release</div>
+        <div class="zone" data-tier="roadmap">
+          <div class="tile road" draggable="true" data-id="PROJ-27" data-name="Admin-Mitarbeitererfassung per Excel" data-journey="Admin Journey · Phase 0" data-status="Roadmap (P1)" data-color="road" data-wave="" data-deps="PROJ-13" data-desc="Der Berater liest das Team per Excel-Vorlage ein (Download + Upload). Neues Feature (kein Bug-Fix) → späteres Release.">
+            <div class="id"><i class="dot d-road"></i>PROJ-27</div><div class="nm">Admin-Mitarbeitererfassung per Excel</div><div class="st">Roadmap (P1)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-18a" data-name="Kontext-Dossier (Recherche)" data-journey="Admin Journey · Phase 0 · Epic Agentic Adam" data-status="Roadmap (Epic Agentic Adam)" data-color="road" data-wave="" data-deps="PROJ-21, PROJ-17" data-desc="Adam recherchiert Branche/Geschäftsmodell und legt ein Kontext-Dossier an. Teil des Epics Agentic Adam.">
+            <div class="id"><i class="dot d-road"></i>PROJ-18a</div><div class="nm">Kontext-Dossier (Recherche)</div><div class="st">Epic Agentic Adam</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-10" data-name="In-App-Ersteinrichtung" data-journey="Admin Journey · Phase 0" data-status="Roadmap (P2)" data-color="road" data-wave="" data-deps="PROJ-2" data-desc="Projektstart direkt in der App statt vorab. Priorität P2 (später).">
+            <div class="id"><i class="dot d-road"></i>PROJ-10</div><div class="nm">In-App-Ersteinrichtung</div><div class="st">Roadmap (P2)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-42" data-name="Admin-Session: Logik & Format anpassen" data-journey="Admin Journey · Phase 0" data-status="Roadmap (nach Research-Agent)" data-color="road" data-wave="" data-deps="PROJ-2, PROJ-18a" data-desc="Logik und Format der Admin-Session anpassen — bewusst erst NACHDEM der Research-Agent (PROJ-18a) konfiguriert ist. Umfang im Refinement.">
+            <div class="id"><i class="dot d-road"></i>PROJ-42</div><div class="nm">Admin-Session: Logik &amp; Format</div><div class="st">Roadmap (nach Research-Agent)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-44" data-name="Admin-Sidekick (Adams Geschwister)" data-journey="Admin Journey · Epic Agentic Adam" data-status="Roadmap (Idee)" data-color="road" data-wave="" data-deps="PROJ-15, PROJ-21" data-desc="Ein eigener KI-Assistent an der Seite des Admins, analog zum BO-Sidekick (PROJ-15). Perspektivische Roadmap-Idee (22.07.).">
+            <div class="id"><i class="dot d-road"></i>PROJ-44</div><div class="nm">Admin-Sidekick (Adams Geschwister)</div><div class="st">Roadmap (Idee)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BO -->
+    <div class="col">
+      <div class="colhead">BO Journey<small>Phase 1 — Review</small></div>
+      <div class="bar"></div>
+      <div class="tiles">
+        <div class="zone" data-tier="current">
+          <div class="tile" draggable="true" data-id="PROJ-11" data-name="Registrierung (invited-only) &amp; Passwort" data-journey="BO Journey · Phase 1" data-status="Approved" data-color="gruen" data-wave="" data-deps="PROJ-1" data-desc="Nur eingeladene Nutzer können sich registrieren; Passwort-Verwaltung. Shared Kernel (Auth).">
+            <div class="id"><i class="dot d-gruen"></i>PROJ-11</div><div class="nm">Registrierung (invited-only) &amp; Passwort</div><div class="st">Approved</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-13" data-name="BO-Mitarbeitererfassung (+ Excel)" data-journey="BO Journey · Phase 1" data-status="Approved (Excel-Test offen)" data-color="gruen" data-wave="" data-deps="PROJ-3" data-desc="Der BO trägt sein Team ein, auch per Excel. Anlegen/Bearbeiten abgenommen; Excel-Download/-Upload offen.">
+            <div class="id"><i class="dot d-gruen"></i>PROJ-13</div><div class="nm">BO-Mitarbeitererfassung (+ Excel)</div><div class="st">Approved (Excel-Test offen)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-14" data-name="Zuweisungsmatrix (WGT-2)" data-journey="BO Journey · Phase 1" data-status="Approved (AC5/6 → Stufe B)" data-color="gruen" data-wave="" data-deps="PROJ-3, PROJ-13" data-desc="Tabelle, die Prozesse den Mitarbeitern zuordnet (WGT-2). Kern abgenommen; Rollback + read-only-Grenze über Stufe B.">
+            <div class="id"><i class="dot d-gruen"></i>PROJ-14</div><div class="nm">Zuweisungsmatrix (WGT-2)</div><div class="st">Approved (AC5/6 → Stufe B)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-15" data-name="Adam-Sidekick + 3-Schritte-Layout" data-journey="BO Journey · Phase 1" data-status="Approved" data-color="gruen" data-wave="" data-deps="PROJ-14" data-desc="Adam begleitet den BO durch den Review in einer 3-Schritte-Ansicht: berät (lesend) und handelt mit Bestätigungs-Klick. PKT-1/2/3 abgenommen.">
+            <div class="id"><i class="dot d-gruen"></i>PROJ-15</div><div class="nm">Adam-Sidekick + 3-Schritte-Layout</div><div class="st">Approved</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-3" data-name="BO-Prozessprüfung (WGT-3)" data-journey="BO Journey · Phase 1" data-status="In Review (gebaut)" data-color="gelb" data-wave="" data-deps="PROJ-1, PROJ-2" data-desc="Der BO prüft und bestätigt das Prozessmodell seiner Firma (WGT-3).">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-3</div><div class="nm">BO-Prozessprüfung (WGT-3)</div><div class="st">In Review (gebaut)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-31" data-name="Sichtbarer „gespeichert&quot;-Zustand" data-journey="BO Journey · Phase 1" data-status="Release-Backlog (Fix an PROJ-14)" data-color="backlog" data-wave="" data-deps="PROJ-14" data-desc="Der BO sieht klar, dass seine Zuordnung gespeichert ist. Klarheits-/Fix an einem gebauten Feature → per Default aktuelles Release.">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-31</div><div class="nm">Sichtbarer „gespeichert"-Zustand</div><div class="st">Release-Backlog (Fix an PROJ-14)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-30" data-name="Login-Neueingabe nach Fehler" data-journey="BO Journey · Phase 1" data-status="Release-Backlog (Bug-Fix an PROJ-11)" data-color="backlog" data-wave="" data-deps="PROJ-11" data-desc="Nach falschem Passwort bleibt eine erneute Eingabe möglich — keine Sackgasse. Bug-Fix an gebautem Feature → aktuelles Release.">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-30</div><div class="nm">Login-Neueingabe nach Fehler</div><div class="st">Release-Backlog (Bug-Fix an PROJ-11)</div></div>
+          <div class="tile iswave" draggable="true" data-id="PROJ-40" data-name="BO-Review: Vollständigkeit + Layout-Harmonisierung" data-journey="BO Journey · Phase 1" data-status="In Arbeit (PKT-1 + PKT-2 gebaut; Test offen)" data-color="gelb" data-wave="Aktuelle Welle" data-deps="PROJ-3, PROJ-14, PROJ-15" data-desc="PKT-1 (Prüf-Engine + UI-Verdrahtung) und PKT-2 (50:50-Layout + Employee-Reiter mit Status-Punkten) gebaut, typecheck grün. Pro Reiter „Bestätigen“ mit reiter-relevanter Prüfung, grün = bestätigt UND fehlerfrei, „Konfiguration bestätigen“-Knopf gegated (+ Interviewstart-Hinweis). Browser-Test + Vitest offen. Bestehende Widgets unangetastet.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-40 <span class="wavepill">Aktuelle Welle</span></div><div class="nm">BO-Review: Vollständigkeit + Layout</div><div class="st">In Arbeit (PKT-1 + PKT-2 gebaut)</div></div>
+        </div>
+        <div class="divider next">Next Release</div>
+        <div class="zone" data-tier="next"></div>
+        <div class="divider">Roadmap · späteres Release</div>
+        <div class="zone" data-tier="roadmap">
+          <div class="tile road" draggable="true" data-id="PROJ-33" data-name="BO-/Review-Notizen (gebündelt)" data-journey="BO Journey · Phase 1" data-status="Roadmap (aus PKT-4 herausgelöst)" data-color="road" data-wave="" data-deps="PROJ-15" data-desc="Adam sammelt Notizen und legt sie dem BO vor dem Abschluss gebündelt vor. Neues Feature, vom Menschen bewusst geparkt → späteres Release.">
+            <div class="id"><i class="dot d-road"></i>PROJ-33</div><div class="nm">BO-/Review-Notizen (gebündelt)</div><div class="st">Roadmap</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-23" data-name="Kontext-Sektion (Dossier einsehen)" data-journey="BO Journey · Phase 1 · Epic Agentic Adam" data-status="Roadmap (Epic Agentic Adam)" data-color="road" data-wave="" data-deps="PROJ-18a" data-desc="Der BO kann Adams gesammeltes Hintergrundwissen (Dossier) einsehen und als Datei abrufen.">
+            <div class="id"><i class="dot d-road"></i>PROJ-23</div><div class="nm">Kontext-Sektion (Dossier einsehen)</div><div class="st">Epic Agentic Adam</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPLOYEE -->
+    <div class="col">
+      <div class="colhead">Employee Journey<small>Phase 2 — Interview</small></div>
+      <div class="bar"></div>
+      <div class="tiles">
+        <div class="zone" data-tier="current">
+          <div class="tile iswave-now" draggable="true" data-id="PROJ-35" data-name="Aufwandserfassung-Maske (WGT-4)" data-journey="Employee Journey · Phase 2" data-status="Wireframed (Tor D ✅)" data-color="blau" data-wave="Aktuelle Welle (im Bau)" data-deps="PROJ-5, PROJ-14" data-desc="Geführte Eingabe, in der der Mitarbeiter seine Zeit auf Prozesse verteilt (Gruppen-% → Sub-% → Stunden). Design freigegeben. Als aktuelle Welle markiert, weil PROJ-6 davon abhängt und WGT-4 zuerst gebaut wird — vom Orchestrator bei Wellen-Dispatch zu bestätigen.">
+            <div class="id"><i class="dot d-blau"></i>PROJ-35 <span class="wavepill now">▶ Aktuelle Welle</span></div><div class="nm">Aufwandserfassung-Maske (WGT-4)</div><div class="st">Wireframed (Tor D ✅)</div></div>
+          <div class="tile iswave" draggable="true" data-id="PROJ-6" data-name="Painpoint-Interview (Herzstück)" data-journey="Employee Journey · Phase 2" data-status="Planned → Tor D" data-color="blau" data-wave="Nächste Welle" data-deps="PROJ-4, PROJ-5, PROJ-35" data-desc="Das Herzstück: Modi A/B, 8-Wastes-Check, Impact×Häufigkeit-Matrix, Abschluss + E-Mail, Wiederaufnahme; Datenvertrag inkl. Mehrfach-Prozesszuordnung. Refinement läuft, Tor D offen.">
+            <div class="id"><i class="dot d-blau"></i>PROJ-6 <span class="wavepill">Nächste Welle</span></div><div class="nm">Painpoint-Interview <strong>(Herzstück)</strong></div><div class="st">Planned → Tor D</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-5" data-name="Mitarbeiter-Interview-Ablauf" data-journey="Employee Journey · Phase 2" data-status="In Review (Basis gebaut)" data-color="gelb" data-wave="" data-deps="PROJ-2, PROJ-3, PROJ-4" data-desc="Rahmen-Ablauf, in dem Mitarbeiter ihre Aufgaben schildern. Basis gebaut; Ausbaustufen (WGT-4, Painpoint) sind eigene Features.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-5</div><div class="nm">Mitarbeiter-Interview-Ablauf</div><div class="st">In Review (Basis gebaut)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-4" data-name="KI-Interview-Motor" data-journey="Employee Journey · Phase 2" data-status="In Review (Basis gebaut)" data-color="gelb" data-wave="" data-deps="PROJ-1" data-desc="Die Gesprächslogik, mit der Adam Fragen stellt. Basis gebaut; der klug-nachfragende Kern kommt mit PROJ-18b.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-4</div><div class="nm">KI-Interview-Motor</div><div class="st">In Review (Basis gebaut)</div></div>
+        </div>
+        <div class="divider next">Next Release</div>
+        <div class="zone" data-tier="next"></div>
+        <div class="divider">Roadmap · späteres Release</div>
+        <div class="zone" data-tier="roadmap">
+          <div class="tile road" draggable="true" data-id="PROJ-36" data-name="Interview-Vorbereitung: Hypothesen + Admin-Review" data-journey="Employee Journey · Phase 2 · Epic Agentic Adam" data-status="Roadmap (nach PROJ-18a/23)" data-color="road" data-wave="" data-deps="PROJ-18a, PROJ-23" data-desc="Adam bereitet sich aufs Interview vor (Recherche → Vermutungen); der Berater prüft/ergänzt diese Hypothesen vorab (Human-in-the-Loop). Freigegeben 19.07.">
+            <div class="id"><i class="dot d-road"></i>PROJ-36</div><div class="nm">Interview-Vorbereitung: Hypothesen + Admin-Review</div><div class="st">Roadmap (nach 18a/23)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-18b" data-name="Hypothesengetriebene Interviewführung" data-journey="Employee Journey · Phase 2 · Epic Agentic Adam" data-status="Roadmap (Epic Agentic Adam)" data-color="road" data-wave="" data-deps="PROJ-4, PROJ-18a" data-desc="Adam nutzt das Kontext-Dossier, um im Interview gezielt und hypothesengetrieben nachzufragen. Teil des Epics Agentic Adam.">
+            <div class="id"><i class="dot d-road"></i>PROJ-18b</div><div class="nm">Hypothesengetriebene Interviewführung</div><div class="st">Epic Agentic Adam</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYSE -->
+    <div class="col">
+      <div class="colhead">Analyse Journey<small>Phase 3 — Auswertung</small></div>
+      <div class="bar"></div>
+      <div class="tiles">
+        <div class="zone" data-tier="current">
+          <div class="tile" draggable="true" data-id="PROJ-7" data-name="Admin-Dashboard &amp; Export" data-journey="Analyse Journey · Phase 3" data-status="In Review (gebaut)" data-color="gelb" data-wave="" data-deps="PROJ-2, PROJ-3, PROJ-5, PROJ-6" data-desc="Übersicht und Ausgabe der Ergebnisse für den Berater. Gebaut, Abnahme offen.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-7</div><div class="nm">Admin-Dashboard &amp; Export</div><div class="st">In Review (gebaut)</div></div>
+        </div>
+        <div class="divider next">Next Release</div>
+        <div class="zone" data-tier="next"></div>
+        <div class="divider">Roadmap · späteres Release</div>
+        <div class="zone" data-tier="roadmap">
+          <div class="tile road" draggable="true" data-id="PROJ-8" data-name="CSV-Export" data-journey="Analyse Journey · Phase 3" data-status="Roadmap (P1)" data-color="road" data-wave="" data-deps="PROJ-5, PROJ-6" data-desc="Ergebnisse als Tabellendatei herausgeben.">
+            <div class="id"><i class="dot d-road"></i>PROJ-8</div><div class="nm">CSV-Export</div><div class="st">Roadmap (P1)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-9" data-name="Mehr-Sitzungs-Vergleich" data-journey="Analyse Journey · Phase 3" data-status="Roadmap (P1)" data-color="road" data-wave="" data-deps="PROJ-7" data-desc="Mehrere Projekte nebeneinander vergleichen.">
+            <div class="id"><i class="dot d-road"></i>PROJ-9</div><div class="nm">Mehr-Sitzungs-Vergleich</div><div class="st">Roadmap (P1)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-19" data-name="Adam befüllt Dashboard" data-journey="Analyse Journey · Phase 3 · Epic Agentic Adam" data-status="Roadmap (Epic Agentic Adam)" data-color="road" data-wave="" data-deps="PROJ-7" data-desc="Adam trägt die Auswertungsergebnisse selbst ins Dashboard ein. Teil des Epics Agentic Adam.">
+            <div class="id"><i class="dot d-road"></i>PROJ-19</div><div class="nm">Adam befüllt Dashboard</div><div class="st">Epic Agentic Adam</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-24" data-name="BO-Ergebnis-Review mit Adam" data-journey="Analyse Journey · Phase 3 · Epic Agentic Adam" data-status="Roadmap (Epic Agentic Adam)" data-color="road" data-wave="" data-deps="PROJ-7, PROJ-19" data-desc="Adam stößt die Auswertung an, interpretiert Ergebnisse, deckt Lücken auf → ggf. Nacherhebung. Teil des Epics Agentic Adam.">
+            <div class="id"><i class="dot d-road"></i>PROJ-24</div><div class="nm">BO-Ergebnis-Review mit Adam</div><div class="st">Epic Agentic Adam</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENABLING -->
+    <div class="col">
+      <div class="colhead">Enabling Components<small>Fundament + quer</small></div>
+      <div class="bar"></div>
+      <div class="tiles">
+        <div class="zone" data-tier="current">
+          <div class="tile iswave" draggable="true" data-id="PROJ-21" data-name="LLM-Adapter + Modellwahl" data-journey="Enabling Components · Epic Agentic Adam (Fundament)" data-status="In Arbeit (PKT-1 live + PKT-2 gebaut; Tests offen)" data-color="gelb" data-wave="Aktuelle Welle" data-deps="PROJ-1" data-desc="Ein einziger, geordneter Zugang zu den KI-Modellen: Provider & Modelle in der DB pflegbar (keine Daten im Code), Admin wählt den globalen Default, jeder Aufruf mit eingefrorenen Kosten. PKT-1 (Migration 018) live, PKT-2 (Adapter + Treiber) gebaut, typecheck grün; PKT-3/4/5 folgen.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-21 <span class="wavepill">Aktuelle Welle</span></div><div class="nm">LLM-Adapter + Modellwahl</div><div class="st">In Arbeit (PKT-1/2 gebaut)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-1" data-name="Supabase-Fundament (Auth, RLS, Migrationen)" data-journey="Enabling Components · Fundament" data-status="In Review (tragfähig)" data-color="gelb" data-wave="" data-deps="—" data-desc="Grundgerüst für Datenbank, Login und Zugriffsschutz (RLS). Trägt die ganze App; formal noch In Review.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-1</div><div class="nm">Supabase-Fundament (Auth, RLS, Migrationen)</div><div class="st">In Review (tragfähig)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-20" data-name="E-Mail-Assistent (Resend)" data-journey="Enabling Components · Fundament" data-status="In Review (teilweise)" data-color="gelb" data-wave="" data-deps="—" data-desc="Adam entwirft und versendet E-Mails (Resend). Teilweise gebaut (Einladungen); der Painpoint-Abschluss-Versand kommt mit PROJ-6.">
+            <div class="id"><i class="dot d-gelb"></i>PROJ-20</div><div class="nm">E-Mail-Assistent (Resend)</div><div class="st">In Review (teilweise)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-26" data-name="Sprach-Persistenz (Cookie/SSR)" data-journey="Enabling Components · Fundament" data-status="Release-Backlog (Bug-Fix Sprach-Flackern)" data-color="backlog" data-wave="" data-deps="—" data-desc="Die gewählte Sprache bleibt ohne kurzes EN-Flackern erhalten (SSR). Behebt einen Hydration-/Anzeige-Bug im laufenden Betrieb → per Default aktuelles Release.">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-26</div><div class="nm">Sprach-Persistenz (Cookie/SSR)</div><div class="st">Release-Backlog (Bug-Fix)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-32" data-name="App-weiter Design-Feinschliff" data-journey="Enabling Components · Epic Design-System" data-status="Release-Backlog (Scope-Abschluss)" data-color="backlog" data-wave="" data-deps="alle Feature-Pakete" data-desc="Einheitliches, ruhigeres Design über die ganze App (Token-Quelle + /styleguide + Design-Check). Gehört ins aktuelle Release, läuft als Scope-Abschluss nach allen Feature-Paketen.">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-32</div><div class="nm">App-weiter Design-Feinschliff</div><div class="st">Release-Backlog (Scope-Abschluss)</div></div>
+          <div class="tile" draggable="true" data-id="PROJ-41" data-name="Fortschritts-Tracker journey-übergreifend vereinheitlichen" data-journey="Enabling Components · quer (Admin·BO·Employee)" data-status="Release-Backlog (offener Punkt, nice-to-have)" data-color="backlog" data-wave="" data-deps="PROJ-15, PROJ-40" data-desc="Einheitliches Format/Logik des Fortschritts-Trackers über alle drei Journeys. Nice-to-have; als offener Punkt im aktuellen Release vermerkt (22.07.).">
+            <div class="id"><i class="dot d-backlog"></i>PROJ-41</div><div class="nm">Tracker journey-übergreifend vereinheitlichen</div><div class="st">Release-Backlog (offener Punkt)</div></div>
+        </div>
+        <div class="divider next">Next Release</div>
+        <div class="zone" data-tier="next"></div>
+        <div class="divider">Roadmap · späteres Release</div>
+        <div class="zone" data-tier="roadmap">
+          <div class="tile road" draggable="true" data-id="PROJ-38" data-name="Auto-Fallback + Ausfall-Benachrichtigung" data-journey="Enabling Components · Epic Agentic Adam" data-status="Roadmap (aus PROJ-21 ausgegliedert)" data-color="road" data-wave="" data-deps="PROJ-21" data-desc="Bei Modell-/Anbieter-Ausfall automatisch auf einen Ausweich-Provider wechseln und den Admin benachrichtigen (E-Mail/WhatsApp). Das MVP scheitert bewusst sauber ohne Fallback → eigenes späteres Feature.">
+            <div class="id"><i class="dot d-road"></i>PROJ-38</div><div class="nm">Auto-Fallback + Ausfall-Benachrichtigung</div><div class="st">Roadmap (aus PROJ-21)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-39" data-name="OpenRouter-Konto pro Kunde (OAuth)" data-journey="Enabling Components · Epic Agentic Adam" data-status="Roadmap (Idee, aus PROJ-21)" data-color="road" data-wave="" data-deps="PROJ-21" data-desc="Jeder Kunde verbindet sein eigenes OpenRouter-Konto per OAuth und zahlt selbst (nutzer-eigene Schlüssel statt einem Betreiber-Schlüssel). Nur relevant, falls von der serverseitig/Betreiber-zahlt-Architektur abgewichen werden soll.">
+            <div class="id"><i class="dot d-road"></i>PROJ-39</div><div class="nm">OpenRouter-Konto pro Kunde (OAuth)</div><div class="st">Roadmap (Idee)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-17" data-name="Funktions-Verzeichnis für Adam" data-journey="Enabling Components · Epic Agentic Adam" data-status="Roadmap (Fable zuerst)" data-color="road" data-wave="" data-deps="PROJ-15" data-desc="Geordnete Liste der Aktionen, die Adam ausführen darf (Tool-Registry). Schreibaktionen immer Vorschlag → Bestätigung.">
+            <div class="id"><i class="dot d-road"></i>PROJ-17</div><div class="nm">Funktions-Verzeichnis für Adam</div><div class="st">Epic Agentic Adam</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-22" data-name="Verbrauchs-Dashboard" data-journey="Enabling Components · Epic Agentic Adam" data-status="Roadmap (nach PROJ-21)" data-color="road" data-wave="" data-deps="PROJ-21" data-desc="Übersicht, wie viel KI-Nutzung anfällt und kostet. Baut auf dem Logging des LLM-Adapters auf.">
+            <div class="id"><i class="dot d-road"></i>PROJ-22</div><div class="nm">Verbrauchs-Dashboard</div><div class="st">Epic Agentic Adam</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-28/29" data-name="Prozessmodell-Hub (Import + Kombinieren)" data-journey="Enabling Components · Epic Prozessmodell-Hub" data-status="Roadmap (P2)" data-color="road" data-wave="" data-deps="PROJ-3" data-desc="Fremde Prozessmodelle (z. B. SAP) einlesen und mischen, Herkunft je Baustein sichtbar. Leitplanke: nie „APQC-only" hart verdrahten.">
+            <div class="id"><i class="dot d-road"></i>PROJ-28/29</div><div class="nm">Prozessmodell-Hub (Import + Kombinieren)</div><div class="st">Roadmap (P2)</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-34" data-name="Voice-Spike (STT/TTS)" data-journey="Enabling Components · Epic Voice" data-status="Roadmap → Spike (vorgeschaltet)" data-color="road" data-wave="" data-deps="PROJ-21, PROJ-17" data-desc="Vorab-Untersuchung von Sprach-zu-Text/Text-zu-Sprache (Anbieter, Kosten, Qualität DE/EN/ES) vor dem Voice-Bau. Schreibaktionen bleiben klick-bestätigt.">
+            <div class="id"><i class="dot d-road"></i>PROJ-34</div><div class="nm">Voice-Spike (STT/TTS)</div><div class="st">Epic Voice</div></div>
+          <div class="tile road" draggable="true" data-id="PROJ-45" data-name="LLM-Preis-/Kosten-Aktualität" data-journey="Enabling Components · Epic Agentic Adam" data-status="Roadmap (aus PROJ-21-Fragen)" data-color="road" data-wave="" data-deps="PROJ-21, PROJ-22" data-desc="Automatischer Preis-Sync (Scheduled Task) statt manueller DB-Pflege; und echte Provider-Kosten übernehmen, wo verfügbar (z. B. OpenRouter liefert Kosten pro Request) statt selbst zu kalkulieren.">
+            <div class="id"><i class="dot d-road"></i>PROJ-45</div><div class="nm">LLM-Preis-/Kosten-Aktualität</div><div class="st">Roadmap (aus PROJ-21)</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hint">💡 Kachel anklicken für Details · Kachel ziehen, um sie einer anderen Release-Ebene zuzuordnen.</div>
+
+  <footer>
+    <strong>Wie diese Karte lebt:</strong> Der Orchestrator aktualisiert Status-Punkte, Wellen-Marker und die Release-Ebenen im selben Schritt wie <code>features/INDEX.md</code> und die Golden-Thread-Icons.
+    Diese Karte zeigt <em>wo wir stehen</em>; die <em>Story</em> steht in <code>docs/Golden-Thread.md</code>, der <em>Detailstatus</em> in <code>features/INDEX.md</code>.
+    Drag-&amp;-Drop-Umplanungen sind Vorschläge — erst nach Bestätigung/Challenge im Chat übernimmt der Orchestrator sie in <code>INDEX.md</code>.
+  </footer>
+</div>
+
+<!-- Pending panel -->
+<div class="pending" id="pending" style="display:none">
+  <div class="pending-head" id="phead"></div>
+  <ul id="plist"></ul>
+  <div class="pending-actions">
+    <button class="primary" onclick="copyForCowork()" id="copybtn">Für Cowork kopieren</button>
+    <button class="ghostbtn" onclick="resetTiers()">Zurücksetzen (Original)</button>
+  </div>
+  <div class="pending-hint">Nach dem Einfügen in den Cowork-Chat prüfe ich die Umplanung (Bug-Fix-Regel, Abhängigkeiten, Epic-Kohärenz) und <b>bestätige</b> oder <b>challenge</b> sie, bevor <code>INDEX.md</code> und diese Karte aktualisiert werden. Deine Anordnung bleibt lokal gespeichert, bis du sie zurücksetzt.</div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="ov" onclick="if(event.target===this)closeOv()">
+  <div class="modal" id="mo"></div>
+</div>
+
+<script>
+  var COLORS={gruen:'Fertig & abgenommen',gelb:'In Arbeit / gebaut',blau:'Geplant — aktuelle/nächste Welle',backlog:'Release-Backlog',next:'Next Release',road:'Roadmap (späteres Release)'};
+  var DOT={gruen:'d-gruen',gelb:'d-gelb',blau:'d-blau',backlog:'d-backlog',next:'d-next',road:'d-road'};
+  var TIERNAME={current:'aktuelles Release',next:'Next Release',roadmap:'Roadmap (späteres Release)'};
+  var GHOSTTXT={current:'leer',next:'leer — hierher ziehen für das nächste Release',roadmap:'leer'};
+  var LS='bpa-bauplan-tiers-v1';
+  function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function isBuild(c){return c==='gruen'||c==='gelb'||c==='blau';}
+
+  // Home-Tier je Kachel merken + Klick-Overlay + Drag-Handles
+  document.querySelectorAll('.tile').forEach(function(t){
+    t.dataset.home=t.closest('.zone').dataset.tier;
+    t.dataset.tier=t.dataset.home;
+    t.addEventListener('click',function(e){ if(!t.dataset._drag) openModal(t); t.dataset._drag=''; });
+    t.addEventListener('dragstart',function(e){ dragged=t; t.classList.add('dragging'); t.dataset._drag='1'; e.dataTransfer.effectAllowed='move'; });
+    t.addEventListener('dragend',function(){ t.classList.remove('dragging'); });
+  });
+
+  var dragged=null;
+  document.querySelectorAll('.zone').forEach(function(z){
+    z.addEventListener('dragover',function(e){ e.preventDefault(); z.classList.add('dragover'); });
+    z.addEventListener('dragleave',function(){ z.classList.remove('dragover'); });
+    z.addEventListener('drop',function(e){
+      e.preventDefault(); z.classList.remove('dragover');
+      if(!dragged) return;
+      var tier=z.dataset.tier;
+      z.appendChild(dragged);
+      applyTier(dragged,tier);
+      saveState(); refreshGhosts(); refreshPending();
+    });
+  });
+
+  function applyTier(tile,tier){
+    tile.dataset.tier=tier;
+    tile.classList.remove('next','road','moved');
+    var oc=tile.dataset.color, dotClass;
+    if(tier==='next'){ tile.classList.add('next'); dotClass=isBuild(oc)?DOT[oc]:'d-next'; }
+    else if(tier==='roadmap'){ tile.classList.add('road'); dotClass=isBuild(oc)?DOT[oc]:'d-road'; }
+    else { dotClass=isBuild(oc)?DOT[oc]:'d-backlog'; }
+    tile.querySelector('.dot').className='dot '+dotClass;
+    if(tile.dataset.tier!==tile.dataset.home) tile.classList.add('moved');
+  }
+
+  function refreshGhosts(){
+    document.querySelectorAll('.zone').forEach(function(z){
+      var g=z.querySelector('.ghost');
+      var hasTile=z.querySelector('.tile');
+      if(!hasTile){ if(!g){ g=document.createElement('div'); g.className='ghost'; z.appendChild(g);} g.textContent=GHOSTTXT[z.dataset.tier]; g.style.display=''; }
+      else if(g){ g.remove(); }
+    });
+  }
+
+  function pendingList(){
+    var out=[];
+    document.querySelectorAll('.tile').forEach(function(t){
+      if(t.dataset.tier!==t.dataset.home) out.push({id:t.dataset.id,from:t.dataset.home,to:t.dataset.tier});
+    });
+    return out;
+  }
+  function refreshPending(){
+    var list=pendingList(), p=document.getElementById('pending');
+    if(!list.length){ p.style.display='none'; return; }
+    p.style.display='';
+    document.getElementById('phead').textContent='Offene Umplanungen ('+list.length+')';
+    document.getElementById('plist').innerHTML=list.map(function(c){
+      return '<li><b>'+esc(c.id)+'</b>: '+TIERNAME[c.from]+' → <b>'+TIERNAME[c.to]+'</b></li>';
+    }).join('');
+    document.getElementById('copybtn').innerHTML='Für Cowork kopieren';
+  }
+
+  function buildText(list){
+    var txt='Release-Umplanung (aus der Bauplan-Landkarte, Drag & Drop) — Quelle: docs/Bauplan.html\n\n';
+    list.forEach(function(c){ txt+='- '+c.id+': '+TIERNAME[c.from]+' → '+TIERNAME[c.to]+'\n'; });
+    txt+='\nBitte prüfe diese Umplanung gegen die Regeln (Bug-Fixes gehören per Default ins aktuelle Release; '+
+         'Abhängigkeiten; Epic-Kohärenz), bestätige sie oder challenge, wenn sie aus deiner Sicht nicht optimal ist. '+
+         'Nach meiner Freigabe: features/INDEX.md und docs/Bauplan.html aktualisieren.';
+    return txt;
+  }
+  function copyForCowork(){
+    var list=pendingList(); if(!list.length) return;
+    var txt=buildText(list);
+    var html='<button class="close" onclick="closeOv()">×</button>'+
+      '<h2>📋 Umplanung für Cowork</h2>'+
+      '<div class="mjourney">Text ist markiert — mit <b>Cmd/Strg + C</b> kopieren (oder Knopf), dann in den Cowork-Chat einfügen.</div>'+
+      '<textarea id="cwtext" readonly style="width:100%;height:210px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;border:1px solid #cbd5e1;border-radius:8px;padding:10px;resize:vertical;">'+esc(txt)+'</textarea>'+
+      '<div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">'+
+        '<button style="border:none;border-radius:9px;padding:9px 16px;font-weight:600;cursor:pointer;background:#6366f1;color:#fff;" onclick="doCopy()">Jetzt kopieren</button>'+
+        '<span id="cwmsg" style="font-size:12.5px;font-weight:700;color:#16a34a;"></span>'+
+      '</div>';
+    document.getElementById('mo').innerHTML=html;
+    document.getElementById('ov').classList.add('open');
+    var ta=document.getElementById('cwtext'); setTimeout(function(){ ta.focus(); ta.select(); },30);
+  }
+  function doCopy(){
+    var ta=document.getElementById('cwtext'); ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    var msg=document.getElementById('cwmsg');
+    if(ok){ msg.style.color='#16a34a'; msg.textContent='✓ kopiert — jetzt in Cowork einfügen'; }
+    else if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(
+        function(){ msg.style.color='#16a34a'; msg.textContent='✓ kopiert — jetzt in Cowork einfügen'; },
+        function(){ msg.style.color='#b45309'; msg.textContent='Bitte Text markieren und Cmd/Strg+C drücken'; });
+    } else { msg.style.color='#b45309'; msg.textContent='Bitte Text markieren und Cmd/Strg+C drücken'; }
+  }
+
+  function resetTiers(){
+    document.querySelectorAll('.tile').forEach(function(t){
+      if(t.dataset.tier!==t.dataset.home){
+        var z=document.querySelector('.zone[data-tier="'+t.dataset.home+'"]');
+        // richtige Spalte: home-Zone innerhalb derselben Spalte
+        var col=t.closest('.col'); var hz=col.querySelector('.zone[data-tier="'+t.dataset.home+'"]');
+        (hz||z).appendChild(t); applyTier(t,t.dataset.home);
+      }
+    });
+    localStorage.removeItem(LS); refreshGhosts(); refreshPending();
+  }
+
+  function saveState(){
+    var m={}; document.querySelectorAll('.tile').forEach(function(t){ if(t.dataset.tier!==t.dataset.home) m[t.dataset.id]=t.dataset.tier; });
+    localStorage.setItem(LS,JSON.stringify(m));
+  }
+  function loadState(){
+    var raw=localStorage.getItem(LS); if(!raw) return;
+    var m; try{ m=JSON.parse(raw); }catch(e){ return; }
+    Object.keys(m).forEach(function(id){
+      var t=document.querySelector('.tile[data-id="'+CSS.escape(id)+'"]'); if(!t) return;
+      var col=t.closest('.col'); var z=col.querySelector('.zone[data-tier="'+m[id]+'"]');
+      if(z){ z.appendChild(t); applyTier(t,m[id]); }
+    });
+  }
+
+  // Overlay
+  function openModal(t){
+    var d=t.dataset, tier=d.tier;
+    var wbg=(d.wave&&d.wave.indexOf('Aktuelle')===0)?'#16a34a':'#2563eb';
+    var wave=d.wave?'<span class="badge" style="background:'+wbg+';color:#fff">'+esc(d.wave)+'</span>':'<span class="badge" style="background:#f1f5f9;color:#64748b">keiner Welle zugeordnet</span>';
+    var moved=(tier!==d.home)?' <span style="color:#6366f1">(umgeplant, noch nicht bestätigt)</span>':'';
+    var dotClass=t.querySelector('.dot').className.replace('dot ','');
+    var html='<button class="close" onclick="closeOv()">×</button>'+
+      '<h2><i class="dot '+dotClass+'"></i>'+esc(d.id)+'</h2>'+
+      '<div class="mjourney">'+esc(d.journey)+'</div>'+
+      '<div class="desc">'+esc(d.desc)+'</div>'+
+      '<div class="row"><div class="k">Name</div><div class="v">'+esc(d.name)+'</div></div>'+
+      '<div class="row"><div class="k">Status</div><div class="v">'+esc(d.status)+'</div></div>'+
+      '<div class="row"><div class="k">Release-Ebene</div><div class="v">'+TIERNAME[tier]+moved+'</div></div>'+
+      '<div class="row"><div class="k">Welle</div><div class="v">'+wave+'</div></div>'+
+      '<div class="row"><div class="k">Abhängig von</div><div class="v">'+esc(d.deps)+'</div></div>'+
+      '<div class="row"><div class="k">Detailstatus</div><div class="v">features/INDEX.md · Ablauf: docs/Golden-Thread.md</div></div>';
+    document.getElementById('mo').innerHTML=html;
+    document.getElementById('ov').classList.add('open');
+  }
+  function closeOv(){document.getElementById('ov').classList.remove('open');}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOv();});
+
+  // init
+  loadState(); refreshGhosts(); refreshPending();
+</script>
+</body>
+</html>

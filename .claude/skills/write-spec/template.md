@@ -39,17 +39,21 @@
 
 ### Paket PKT-1: <Kurzname>
 - **Story:** Als <Rolle> möchte ich <Ziel>, um <Nutzen>.
-- **Ziel (WAS):**
-- **Abnahmekriterien:** (Verweis auf die Kriterien oben oder eigene Teilmenge)
+- **Erwarteter Mehrwert (messbar):** <Der „um …"-Teil der Story als PRÜFBARE Aussage — woran erkennt der Mensch, dass der Nutzen eingetreten ist? Wird im Stufe-A-Test ausdrücklich abgehakt. Beispiel: „BO braucht für die Freigabe eines Prozessnamens keinen zweiten Klickpfad mehr — sichtbar am Inline-Bestätigen." (v2.7 Pflichtfeld)>
+- **Funktionale Anforderungen (WAS):** <beobachtbares Verhalten, ein Satz je Anforderung>
+- **Technische Anforderungen (WIE-Rahmen):** <verbindliche technische Auflagen für dieses Paket: Route/Client-Typ (user-scoped vs. service-role), Tool-Use statt Marker, RLS, Migrationen, betroffene Verträge, Performance/Sicherheit. Kein Lösungsdesign — das macht /architecture; hier nur die nicht verhandelbaren Rahmen. (v2.7 Pflichtfeld)>
+- **Abnahmekriterien:** (Verweis auf die Kriterien oben oder eigene Teilmenge — jedes AC ist im Testskript ein Given/When/Then-Schritt)
 - **Berührt:**
 - **Datenbank:**
 - **Nahtstellen:**
 - **Abhängig von:**
 - **Parallel-safe:**
 - **Modell:**
-- **Stufe-A-Szenario:**
+- **Stufe-A-Szenario:** <Klickpfad, den Tester A abfährt — Grundlage des Testskripts nach `docs/templates/Testskript-Template.md`. Muss den Mehrwert-Check enthalten.>
 - **Stufe-B-Test:**
 - **Mensch nötig für:**
+
+> **Durchgängigkeit (v2.7):** Story → Mehrwert → Abnahmekriterien → Testskript-Schritte → Testergebnis bilden EINE Kette. Die Story (inkl. erwartetem Mehrwert) ist das Bindeglied zurück zu den Anforderungen. Ein Paket ohne prüfbaren Mehrwert oder ohne testbare Kriterien verlässt das Refinement nicht (DoR).
 
 ## Open Questions
 <!-- Unresolved questions from the spec interview. Close them in /refine when answered. -->
