@@ -118,6 +118,14 @@ nimmst du den End-to-End-Fluss selbst ab. Erst danach /deploy.
 
 ---
 
+## 4b. Der Mensch-Aufgaben-Standard (Verständlichkeits-Regel, 17.07.2026)
+
+**Was:** Jede Aufgabe, die ein Agent dir übergibt — Browsertest an Tor 2, Login, Kontrolle — kommt als nummeriertes Schritt-für-Schritt-Rezept: (1) exakter Startpunkt (URL oder Klickpfad), (2) was genau zu tun ist, Klick für Klick, mit echten Beispielwerten zum Eintippen, (3) **„Das solltest du sehen:"** — das erwartete sichtbare Ergebnis in Alltagssprache, (4) was du zurückmeldest, falls es anders aussieht. Ein Abnahmekriterium pro Block.
+
+**Warum:** Kryptische Testaufträge („Verifiziere die Persistenz der Step-Confirmations") verlagern Übersetzungsarbeit auf dich — genau die nicht wertstiftende Arbeit, die das System abschaffen soll. **Eine Aufgabe, die bei dir eine Rückfrage auslöst, gilt als Fehler des Agenten, nicht deiner.**
+
+**Ergebnis:** Du kannst jede Mensch-Aufgabe ohne Vorwissen ausführen; verankert im Orchestrator (v2.4, Autonomie-Protokoll).
+
 ## 5. Definition of Ready & Definition of Done — die maschinenprüfbaren Gates
 
 **Was:** Zwei Checklisten, die der Orchestrator **maschinell** prüft — kein Paket betritt eine Welle ohne DoR, keines verlässt sie ohne DoD.
