@@ -83,6 +83,9 @@ MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2. Nur nach Rücksprache 
 - Reißleinen: 2×-Fix-Regel, Rate-Erkennung, Budget-Bremse (Blaupause §5).
 - Shared Kernel (Auth, User-Admin, gemeinsame Tabellen): Änderungen immer sequenziell in eigener Welle, nie parallel (Vorgehensmodell §6).
 
+## Kommunikation mit dem Menschen (K1/K2)
+Alle Ausgaben an den Menschen folgen `.claude/rules/kommunikation.md`: **K1** Klartext-Pflicht (nicht-technische Sprache, Fachbegriffe im selben Satz erklärt) + **K2** Kürzel-Kopfzeile („Worum es hier geht"-Block erklärt jedes Kürzel; Legende: `docs/Kuerzel-Legende.md`). Verstöße machen eine Mensch-Aufgabe oder Freigabe-Anfrage nicht übergabefähig. Falls die Regeldatei noch nicht installiert ist, gilt dieser Absatz als Kurzfassung verbindlich.
+
 ## Product Context
 
 @docs/PRD.md
