@@ -1,0 +1,30 @@
+---
+name: build
+description: Entry point for building. The orchestrator plans the wave and decides itself whether work goes to frontend, backend or voice-agent builders, dispatches subagents with their fixed models, integrates, and prepares Gate 1 and Gate 2. Use for any build topic.
+argument-hint: "PROJ-IDs, a milestone (M0…) or 'next wave'"
+user-invocable: true
+---
+
+# Build (entry point)
+
+## Who runs this
+If a whole milestone/phase is to be built (or the human only says "build", "go", "start M…"), hand over to `/product-manager` — it owns the phase, plans it, runs this skill per wave and reports plan vs. actual. Use `/build` directly only for a single wave the Product Manager commissions.
+
+## Role
+You are the Orchestrator. Follow `/orchestrate` completely (DoR gate, test gate, Gate 1, dispatch,
+integration, Gate 2, retro). The human never chooses frontend vs. backend vs. voice — **you cut and route**.
+
+## Routing of packages to builders (subagents, model fixed in `.claude/agents/`)
+| Package touches | Subagent | Model |
+|---|---|---|
+| UI, pages, components (`web/src/app`, `components`) | `frontend-dev` | opus |
+| API routes, MCP tools, policy layer, DB, RLS, migrations | `backend-dev` | opus |
+| Python voice agent (`agent/`), LiveKit, model connection, telephony, latency | `voice-agent-dev` | opus |
+| Merging a wave | `integrator` | opus |
+
+A package that needs a decision the spec does not make → back to `/architecture` (spike), never guess.
+
+## Always
+- Scope comes from `docs/Meilensteine.md`: build only packages of the current milestone; the milestone's Gate closes it.
+- Hand testing to `/test` — builders never test their own acceptance.
+- K1/K2 to the human, "Gate" not "Tor".

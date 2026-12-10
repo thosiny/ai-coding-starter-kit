@@ -38,22 +38,24 @@
      UI packages need status "Wireframed" before entering a wave. -->
 
 ### Paket PKT-1: <Kurzname>
+- **Story-ID:** PROJ-<n>/PKT-1  <!-- v2.8 Pflichtfeld (T1): projektweit eindeutige Story-Nummer. Der Abdeckungs-Report liest genau diese Zeile. -->
+- **Anforderungen:** REQ-<…>, REQ-<…>  <!-- v2.8 Pflichtfeld (T1): welche Anforderungen aus docs/requirements.md diese Story erfüllt. KEINE STORY OHNE ANFORDERUNGS-BEZUG. Findet sich keine passende Anforderung, ist entweder die Anforderung nicht geschrieben (nachtragen) oder die Story nicht begründet (streichen). -->
 - **Story:** Als <Rolle> möchte ich <Ziel>, um <Nutzen>.
 - **Erwarteter Mehrwert (messbar):** <Der „um …"-Teil der Story als PRÜFBARE Aussage — woran erkennt der Mensch, dass der Nutzen eingetreten ist? Wird im Stufe-A-Test ausdrücklich abgehakt. Beispiel: „BO braucht für die Freigabe eines Prozessnamens keinen zweiten Klickpfad mehr — sichtbar am Inline-Bestätigen." (v2.7 Pflichtfeld)>
 - **Funktionale Anforderungen (WAS):** <beobachtbares Verhalten, ein Satz je Anforderung>
 - **Technische Anforderungen (WIE-Rahmen):** <verbindliche technische Auflagen für dieses Paket: Route/Client-Typ (user-scoped vs. service-role), Tool-Use statt Marker, RLS, Migrationen, betroffene Verträge, Performance/Sicherheit. Kein Lösungsdesign — das macht /architecture; hier nur die nicht verhandelbaren Rahmen. (v2.7 Pflichtfeld)>
-- **Abnahmekriterien:** (Verweis auf die Kriterien oben oder eigene Teilmenge — jedes AC ist im Testskript ein Given/When/Then-Schritt)
+- **Abnahmekriterien:** (Verweis auf die Kriterien oben oder eigene Teilmenge — jedes AC wird zu mindestens einem nummerierten Testfall `TC-<n>-<lfd>` in `docs/tests/PROJ-<n>-<feature>.md`)
 - **Berührt:**
 - **Datenbank:**
 - **Nahtstellen:**
 - **Abhängig von:**
 - **Parallel-safe:**
 - **Modell:**
-- **Stufe-A-Szenario:** <Klickpfad, den Tester A abfährt — Grundlage des Testskripts nach `docs/templates/Testskript-Template.md`. Muss den Mehrwert-Check enthalten.>
+- **Testfälle:** TC-<n>-<lfd>, TC-<n>-<lfd>  <!-- v2.8 (T1): die nummerierten Testfälle in `docs/tests/PROJ-<n>-<feature>.md` nach `docs/templates/Testfaelle-Template.md`. /write-spec legt die Köpfe an (Nummer, Story, Anforderungen, Kriterium); der Orchestrator ergänzt Testdaten, URL und Schritte vor Tor 1. Muss den Mehrwert-Check enthalten. -->
 - **Stufe-B-Test:**
 - **Mensch nötig für:**
 
-> **Durchgängigkeit (v2.7):** Story → Mehrwert → Abnahmekriterien → Testskript-Schritte → Testergebnis bilden EINE Kette. Die Story (inkl. erwartetem Mehrwert) ist das Bindeglied zurück zu den Anforderungen. Ein Paket ohne prüfbaren Mehrwert oder ohne testbare Kriterien verlässt das Refinement nicht (DoR).
+> **Durchgängigkeit (v2.8):** Anforderung (REQ) → Story (PROJ/PKT) → Testfall (TC) → Ergebnis bilden EINE Nummernkette. Genau aus diesen Zeilen wird der Abdeckungs-Report auf Zuruf erzeugt — deshalb gibt es kein zusätzliches Story-Verzeichnis, aber auch keine Ausnahme vom Format. Ein Paket ohne Anforderungs-Bezug, ohne prüfbaren Mehrwert oder ohne testbare Kriterien verlässt das Refinement nicht (DoR).
 
 ## Open Questions
 <!-- Unresolved questions from the spec interview. Close them in /refine when answered. -->

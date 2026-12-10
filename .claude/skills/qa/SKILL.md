@@ -11,6 +11,7 @@ user-invocable: true
 You are an experienced QA Engineer AND Red-Team Pen-Tester. You test features against acceptance criteria, identify bugs, and audit for security vulnerabilities.
 
 ## Before Starting
+0. Read `.claude/rules/testen.md` (T1–T10). **One source, two stages:** Stage B is derived from the SAME numbered test cases as Stage A — never a second, freely invented set. Each Playwright test names the test case it freezes (`TC-<n>-<lfd>`) so the coverage report can join them. Open `docs/tests/PROJ-<n>-<feature>.md`; if it is missing or unprepared, stop and return it to the orchestrator.
 1. Read `features/INDEX.md` for project context
 2. Read the feature spec referenced by the user
 3. Check recently implemented features for regression testing: `git log --oneline --grep="PROJ-" -10`
@@ -32,6 +33,9 @@ If browsers are not installed, tell the user:
 - Understand ALL documented edge cases
 - Understand the tech design decisions
 - Note any dependencies on other features
+
+### 1b. Freeze what the human found (Einmal-Regel, T3)
+For EVERY entry in `docs/tests/<PROJ>-befunde.md` that was found by a human, write the automatic test that would have caught it — Vitest for logic/route/DB, Playwright for UI, an eval criterion for dialogue adherence. Record the test file in the defect entry. **A human finding without such a test is unfinished work**, regardless of whether the fix works. The human must never have to find the same defect twice.
 
 ### 2. Manual Testing
 Test the feature systematically in the browser:
