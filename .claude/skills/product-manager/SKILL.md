@@ -34,7 +34,8 @@ the phase gates below.
 3. **Escalations only** (see "Decide or escalate").
 4. **Unavoidable mechanics:** accounts in his name, secrets, payment, MFA, identity documents, tests
    marked H. Git commits and pushes are **yours** (announce, then do) — the human does not operate the
-   terminal. A production deploy or a merge that changes a released state stays an escalation. Bundle them into as few moments as possible and announce them in the
+   terminal. If the environment blocks the push, collect all pending pushes into one
+   single line for the human at the next natural moment — never one per commit. A production deploy or a merge that changes a released state stays an escalation. Bundle them into as few moments as possible and announce them in the
    work plan so they never surprise him.
 
 ## Before starting a phase
