@@ -20,6 +20,26 @@
 > for f in .claude/rules/*.md; do diff -q "kit-updates/rules-$(basename $f)" "$f" >/dev/null 2>&1 || echo "ABWEICHUNG: $f"; done
 > ```
 
+## v3.7 (installiert 11.12.2026 durch Claude): Kit-Update — Erkenntnisse periodisch ins Kit
+
+**Worum es hier geht:**
+| Kürzel | Klartext-Name | Was du damit tust |
+|---|---|---|
+| `/kit-update` | Kit-Update — sammelt Neuerungen aus Projekten, Chats und gespeichertem Wissen, schlägt den Einbau vor und baut nach Freigabe ein | periodisch aufrufen; Vorschlagsliste freigeben |
+| Kern / Profil | allgemeiner Teil des Kits / Teil für eine Anwendungsart (z. B. Gespräch, Sprache) | nichts — Zielstruktur, die der Skill schrittweise herstellt |
+
+**Was:** Neuer Skill `.claude/skills/kit-update/` (SKILL.md + 4 Vorlagen). Sammelt aus drei Quellen, ordnet jede
+Erkenntnis Kern / Profil / Projekt zu, prüft den Kern auf anwendungsspezifische Inhalte, legt eine
+Vorschlagsliste unter `kit-updates/proposals/` vor und baut nach deiner Freigabe ein (inkl. Commit und Push).
+Die Zielstruktur „Kern + Profile" ist in `references/kern-und-profile.md` beschrieben; der erste Lauf
+schlägt die Verschiebung von Dialog- und Sprachregeln in `profiles/` vor.
+
+**Prüfsatz:**
+```bash
+cd ~/Desktop/ai-coding-starter-kit
+test -f .claude/skills/kit-update/SKILL.md && echo "installiert" || echo "FEHLT"
+```
+
 ## v3.6 (installiert 10.12.2026 durch Claude): Product Manager — Eigentümer einer Bauphase
 
 **Worum es hier geht:**
@@ -410,3 +430,7 @@ Danach Cowork/Claude Code komplett neu starten (Regeln werden beim Programmstart
 
 **Begleitdatei (Projekt):** Die Kürzel-Legende `docs/Kuerzel-Legende.md` ist die Quelle für K2 —
 kein neues Kürzel ohne Eintrag dort.
+
+## Kit-Update-Läufe
+| Datum | Stichtag (gesammelt ab) | Vorschlagsdatei | Version danach |
+|---|---|---|---|

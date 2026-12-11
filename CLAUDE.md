@@ -41,6 +41,8 @@ docs/
 
 **Product Manager:** `/product-manager M<n>` owns a whole phase (milestone): work plan at the start (team, models, sequencing, parallelism), autonomous execution, plan-vs-actual report with deltas at the end. The human approves the work plan (Gate 1) and decides at the milestone gate — nothing in between except escalations. Git commits and pushes are done by the agents (announced first, never force-push); the human does not operate the terminal.
 
+**Kit-Update:** `/kit-update` periodically harvests lessons from projects, chats and memory into a proposal list (core vs. use-case profile vs. project) and, after approval, builds them into the kit.
+
 Use `/refine PROJ-X` at any point to revisit and improve an existing feature spec.
 
 **Parallel mode:** When multiple independent packages are ready, `/orchestrate` decomposes, dispatches builders into git worktrees, integrates and tests in waves — full model in `docs/Agenten-System-Blaupause.md` and `docs/Agenten-Vorgehensmodell.md` (five human gates: Scope, Design, Wave Plan, Acceptance, Release). New projects bootstrap via `/scaffold` (see `docs/Projekt-Blueprint-Techstack.md`).
