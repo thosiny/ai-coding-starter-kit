@@ -42,7 +42,7 @@ Von ECC passt nur ein kleiner Teil zu deinem Kit: Der Großteil sind Prüfer und
 | Erkenntnis | Grund |
 |---|---|
 | ECC komplett installieren | 328 Skills widersprechen deinem Ziel, nur fünf Einstiegspunkte zu steuern; doppelte Hooks und Regeln würden sich mit dem Kit überlagern. |
-| Rund 50 Sprach-Prüfer und Build-Reparierer (Go, Rust, Java, Swift …) | Nicht dein Stack. Der TypeScript- und React-Prüfer bringen gegenüber Quality-Auditor + Typprüfung (Vorschlag 2) wenig. |
+| 31 Sprach-Prüfer und Build-Reparierer (Go, Rust, Java, Swift …) | Nicht dein Stack. Der TypeScript- und React-Prüfer bringen gegenüber Quality-Auditor + Typprüfung (Vorschlag 2) wenig. |
 | Fachgebiets-Skills (Heimnetz, Trading, Medizin, Logistik, Marketing …) | Kein Bezug zum Kit. |
 | Prompt-Caching-Strategie | Deine Regeln D11 und T11 sind tiefer und durch eigene Messungen belegt; ECC weist seine Einsparungen ausdrücklich als ungemessen aus. |
 | Team-/Parallel-Orchestrierung, Story-Lebenszyklus | Durch `/orchestrate`, `/product-manager` und die Nummernkette T1 bereits abgedeckt. |
