@@ -32,7 +32,7 @@ Use `AskUserQuestion` for:
 - What specific input validations are required?
 
 ### 3. Create Database Schema
-- Write SQL for new tables in Supabase SQL Editor
+- Write SQL for new tables as a migration file in `supabase/migrations/` (number as placeholder `<MIGRATION_NR>` — the integrator assigns the final number, v3.9 K-T1); agents apply it via MCP/CI, never the human in the SQL editor
 - Enable Row Level Security on EVERY table
 - Create RLS policies for all CRUD operations
 - Add indexes on performance-critical columns (WHERE, ORDER BY, JOIN)
