@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;Projektname&gt; — Bauplan</title>
+<!--
+  VORLAGE Bauplan (Kit v3.9, B13). Kopieren nach docs/Bauplan.html (bzw. docs/Bauplan-<strang>.html).
+  - EINE Quelldatei je Strang. Eine Artefakt- oder Vorschau-Seite wird aus dieser Datei ERZEUGT, nie
+    getrennt gepflegt (zwei Kopien driften — in einem realen Projekt lagen zwei Stände zwei Tage auseinander).
+  - Gepflegt vom Product Manager nach jedem fertigen Paket: nur den Datenblock unten ändern.
+  - Status kommt aus features/INDEX.md, Meilensteine aus docs/Meilensteine.md — hier nur gespiegelt.
+  - Platzhalter in <spitzen Klammern> ersetzen; Beispielzeilen löschen.
+-->
+<style>
+  :root{--ink:#1f2328;--muted:#5b6470;--line:#d8dde3;--bg:#f6f7f9;--card:#fff;
+        --build:#3b6fd8;--go:#c2410c;--acc:#4d7c0f;--done:#16a34a;--pre:#b45309;--hum:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{padding:24px 32px 8px}
+  h1{margin:0 0 4px;font-size:24px}
+  .sub{color:var(--muted)}
+  .hint{font-size:12.5px;color:var(--muted)}
+  section.box{margin:12px 32px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+  section.box h2{margin:0 0 8px;font-size:17px}
+  .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .track{height:14px;background:#e5e7eb;border-radius:7px;overflow:hidden}
+  .fill{height:100%;background:var(--done);border-radius:7px}
+  .fill.total{background:#2563eb}
+  .phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .ph{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:12.5px;background:#fff}
+  .ph b{display:block;font-size:13px}
+  .ph .pst{display:inline-block;margin:3px 0;font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px;background:#94a3b8}
+  .ph .mini{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:4px 0 3px}
+  .ph .mini i{display:block;height:100%;background:var(--done)}
+  .ph.done{border-color:var(--done);background:#f0fdf4} .ph.done .pst{background:var(--done)}
+  .ph.review .pst{background:#0f766e} .ph.build .pst{background:#2563eb} .ph.pre .pst{background:var(--pre)}
+  .ph .why{color:var(--muted);font-size:11.5px;margin-top:3px}
+  details.calc{margin-top:10px;font-size:12.5px}
+  details.calc summary{cursor:pointer;font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9}
+  td.n{text-align:right;white-space:nowrap}
+  .stand{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stand h3{margin:0 0 4px;font-size:13px}
+  .stand ul{margin:0;padding-left:16px;font-size:12.5px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin:12px 32px 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .card h3{margin:0;font-size:16px}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff;display:inline-block;background:var(--acc)}
+  .tag.go{background:var(--go)}
+  .meta{font-size:12.5px;color:var(--muted)}
+  .human{font-size:12.5px;color:var(--hum)}
+  .cp ul{margin:0;padding-left:18px;font-size:13px}
+  .gate{font-size:13px;background:#f7fee7;border:1px solid #d9f99d;border-radius:6px;padding:6px 8px}
+  .gate.go{background:#fff7ed;border-color:#fed7aa}
+  .gate.ok{background:#dcfce7;border-color:var(--done)}
+  .ok{color:var(--done);font-weight:700}
+  footer{margin:0 32px 28px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>&lt;Projektname&gt; — Bauplan</h1>
+  <div class="sub" id="sub"></div>
+  <div class="hint">Quelle: diese Datei (eine je Strang) · Meilensteine: <code>docs/Meilensteine.md</code> · Status: <code>features/INDEX.md</code> · Deine Aufgaben: <code>docs/Mensch-Aufgaben.md</code></div>
+</header>
+
+<section class="box" id="gesamt"></section>
+<section class="box" id="aktuell"></section>
+<section class="box"><div class="stand" id="stand"></div></section>
+
+<section class="box">
+  <h2>Legende</h2>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--done)"></i>fertig: gebaut, übernommen und live geprüft</span>
+    <span><i class="dot" style="background:#0f766e"></i>in Abnahme</span>
+    <span><i class="dot" style="background:#2563eb"></i>im Bau</span>
+    <span><i class="dot" style="background:var(--pre)"></i>Vorarbeit</span>
+    <span><i class="dot" style="background:#94a3b8"></i>offen</span>
+    <span><i class="dot" style="background:var(--go)"></i>Abnahme mit Go/Stopp-Messung</span>
+    <span><span class="ok">✓</span> Feature fertig · ◐ in Arbeit</span>
+    <span>Start Mx = du gibst den Arbeitsplan frei · Abnahme Mx = du entscheidest am Ende · &lt;Phasen-Gate&gt; = Abschluss der Projektphase</span>
+    <span>Alle Kürzel: <code>docs/Kuerzel-Legende.md</code> · Begriffe: <code>docs/Glossar.md</code></span>
+  </div>
+</section>
+
+<section class="cards" id="cards"></section>
+
+<section class="box">
+  <h2>Epics und Features</h2>
+  <div class="hint">Status aus <code>features/INDEX.md</code>; Anforderungen aus <code>docs/requirements.md</code>.</div>
+  <table id="epics"></table>
+</section>
+
+<footer id="foot"></footer>
+
+<script>
+/* ================= DATENBLOCK — vom Product Manager gepflegt, nach jedem fertigen Paket ================= */
+/* ZÄHLREGEL (streng, v3.9 B13):
+   Ein Paket zählt als FERTIG nur, wenn es (1) vollständig gebaut, (2) in den Hauptstand (main) übernommen
+   UND (3) im laufenden System geprüft ist — das Live-System meldet die neue Version, der Prüflauf ist
+   bestanden. Eine Attrappe, ein Platzhalter, ein nur vorbereiteter Anschluss oder ein offener Live-Teil
+   (echte Nummer, echter Login, Aufnahme) zählt NICHT. Jedes Paket zählt in genau einem Meilenstein
+   (verschobene Pakete dort, wohin sie verschoben wurden). Gerechnet wird mit PLAN-Stunden, nie mit
+   verbrauchten Stunden.
+   Gesamtfortschritt = Summe fertiger Plan-Stunden ÷ Summe Plan-Stunden ALLER Meilensteine der Phase.
+   Für Meilensteine ohne Arbeitsplan steht eine Annahme in calc (mit Quelle). */
+const projekt = {name:"<Projektname>", phase:"<POC / MVP / …>", gateName:"<Phasen-Gate>", updated:"<TT.MM.JJJJ, hh:mm>"};
+const phases = [
+ {id:"M0", name:"<Name>", state:"done",  label:"abgeschlossen", done:0, plan:0,
+  why:"<ein Satz: warum dieser Stand>", calc:"<Herleitung: welche Pakete mit wie vielen Plan-Stunden fertig sind>", src:"<docs/plans/M0-Arbeitsplan.md>"},
+ {id:"M1", name:"<Name>", state:"build", label:"im Bau",        done:0, plan:0,
+  why:"<…>", calc:"<…; nicht gezählt, obwohl gebaut: … (Live-Teil offen)>", src:"<docs/plans/M1-Arbeitsplan.md>"},
+ {id:"M2", name:"<Name>", state:"open",  label:"offen",          done:0, plan:0,
+  why:"<…>", calc:"<Annahme, bis der Arbeitsplan steht: … (Quelle)>", src:"<docs/Meilensteine.md>"}
+]; /* state: done | review | build | pre | open */
+const progress = {phase:"M1", name:"<Name>", doneHours:0, totalHours:0, updated:"<TT.MM.JJJJ hh:mm>", plan:"<docs/plans/M1-Arbeitsplan.md>", note:"<was fertig, was offen>"};
+const stand = {
+ fertig:["<TT.MM. hh:mm: was fertig wurde (mit Beleg)>"],
+ laeuft:["<was gerade gebaut oder geprüft wird>"],
+ du:["<A<n>: was du tun sollst, bis wann — nur Verweis auf docs/Mensch-Aufgaben.md>"]
+};
+const gates = {"M0":"<✓ Abnahme M0 am TT.MM.JJJJ (Wortlaut/Auflagen)>"}; /* nur Meilensteine mit Entscheidung */
+const status = {"PROJ-1":"done","PROJ-2":"wip"}; /* open | wip | done — gespiegelt aus features/INDEX.md */
+const ms = [
+ {id:"M0", name:"<Name>", go:true, decision:"Abnahme M0",
+  goal:"<Ziel in einem Satz>", annahmen:"<A… Klartext>", dep:"–",
+  human:"<A<n> …>", cp:["<Prüfung — Bestanden wenn …>"], feat:"PROJ-1 · PROJ-2",
+  gate:"<die eine Gate-Frage; bei Go/Stopp: Go / Go mit Auflagen / No-Go und No-Go-Pfad>"},
+ {id:"M1", name:"<Name>", go:false, decision:"Abnahme M1",
+  goal:"<…>", annahmen:"<…>", dep:"M0", human:"<…>", cp:["<…>"], feat:"PROJ-3", gate:"<…>"}
+];
+const epics = [
+ ["EPIC-1 <Name>", [["PROJ-1","<Feature>","M0","Abnahme M0","REQ-<…>","Approved"],["PROJ-2","<Feature>","M0","Abnahme M0","REQ-<…>","In Progress"]]]
+];
+/* ======================================================================================================== */
+
+const de = n => String(n).replace('.', ',');
+const pct = (a, b) => b > 0 ? Math.round(100 * a / b) : 0;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mark = id => status[id] === 'done' ? ' <span class="ok">✓</span>' : status[id] === 'wip' ? ' ◐' : '';
+
+const sumDone = phases.reduce((s, p) => s + p.done, 0), sumPlan = phases.reduce((s, p) => s + p.plan, 0);
+const total = pct(sumDone, sumPlan);
+document.getElementById('sub').textContent = 'Stand ' + projekt.updated + ' · ganze Phase ' + projekt.phase + ' ca. ' + total + ' % · '
+  + phases.map(p => p.id + ' ' + p.label).join(' · ');
+
+let g = '<h2>Gesamtfortschritt ' + esc(projekt.phase) + ' (alle Meilensteine)</h2>'
+  + '<div class="row"><b>ca. ' + total + ' % erledigt</b><span>' + de(sumDone) + ' von ' + de(sumPlan) + ' Plan-Stunden</span></div>'
+  + '<div class="track"><div class="fill total" style="width:' + total + '%"></div></div>'
+  + '<div class="phases">' + phases.map(p => '<div class="ph ' + p.state + '"><b>' + esc(p.id + ' ' + p.name) + '</b>'
+    + '<span class="pst">' + (p.state === 'done' ? '✓ ' : '') + esc(p.label) + '</span>'
+    + '<div class="mini"><i style="width:' + pct(p.done, p.plan) + '%"></i></div>'
+    + de(p.done) + ' von ' + de(p.plan) + ' h · ' + pct(p.done, p.plan) + ' %<div class="why">' + esc(p.why) + '</div></div>').join('') + '</div>'
+  + '<details class="calc"><summary>Wie gerechnet? Herleitung je Meilenstein</summary>'
+  + '<p><b>Zählregel:</b> Ein Paket zählt erst als fertig, wenn es gebaut, in den Hauptstand übernommen <b>und</b> im laufenden System geprüft ist. Attrappen, vorbereitete Anschlüsse und offene Live-Teile zählen nicht. Gezählt werden Plan-Stunden, nicht verbrauchte Stunden.</p>'
+  + '<table><tr><th>Meilenstein</th><th>fertig (h)</th><th>Plan (h)</th><th>Herleitung</th><th>Quelle</th></tr>'
+  + phases.map(p => '<tr><td>' + esc(p.id) + '</td><td class="n">' + de(p.done) + '</td><td class="n">' + de(p.plan) + '</td><td>' + esc(p.calc) + '</td><td><code>' + esc(p.src) + '</code></td></tr>').join('')
+  + '<tr><th>Summe</th><th class="n">' + de(sumDone) + '</th><th class="n">' + de(sumPlan) + '</th><th colspan="2">' + total + ' %</th></tr></table></details>';
+document.getElementById('gesamt').innerHTML = g;
+
+const cur = pct(progress.doneHours, progress.totalHours);
+document.getElementById('aktuell').innerHTML = '<h2>Aktueller Arbeitsplan: ' + esc(progress.phase + ' — ' + progress.name) + '</h2>'
+  + '<div class="row"><b>' + cur + ' % erledigt</b><span>' + de(progress.doneHours) + ' von ' + de(progress.totalHours) + ' Plan-Stunden · Stand ' + esc(progress.updated) + '</span></div>'
+  + '<div class="track"><div class="fill" style="width:' + cur + '%"></div></div>'
+  + '<div class="hint">' + esc(progress.note) + ' · Plan: <code>' + esc(progress.plan) + '</code></div>';
+
+const list = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+document.getElementById('stand').innerHTML = '<div><h3>✓ Fertig</h3>' + list(stand.fertig) + '</div>'
+  + '<div><h3>◐ Läuft gerade</h3>' + list(stand.laeuft) + '</div>'
+  + '<div><h3>➜ Wartet auf dich</h3>' + list(stand.du) + '</div>';
+
+document.getElementById('cards').innerHTML = ms.map(m => '<article class="card">'
+  + '<div><span class="tag ' + (m.go ? 'go' : '') + '">' + esc(m.decision) + (m.go ? ' (mit Go/Stopp-Messung)' : '') + '</span></div>'
+  + '<h3>' + esc(m.id + ' — ' + m.name) + '</h3><div>' + esc(m.goal) + '</div>'
+  + '<div class="meta"><b>Prüft:</b> ' + esc(m.annahmen) + '<br><b>Hängt ab von:</b> ' + esc(m.dep) + '</div>'
+  + '<div class="human"><b>Deine Aufgaben:</b> ' + esc(m.human) + '</div>'
+  + '<div class="cp"><b>Checkpoint C' + esc(m.id.replace('M', 'P')) + ' — das prüfen die Testagenten:</b>' + list(m.cp) + '</div>'
+  + '<div class="gate ' + (m.go ? 'go ' : '') + (gates[m.id] ? 'ok' : '') + '">'
+  + (gates[m.id] ? '<div><b>' + esc(gates[m.id]) + '</b></div>' : '')
+  + '<div><b>Muss vorher erledigt sein (Approved):</b> ' + esc(m.feat).replace(/PROJ-\d+/g, x => x + mark(x)) + '</div>'
+  + '<div><b>Gate-Frage:</b> ' + esc(m.gate) + '</div></div></article>').join('');
+
+document.getElementById('epics').innerHTML = '<tr><th>Epic</th><th>Feature</th><th>Name</th><th>Meilenstein</th><th>Entscheidung</th><th>Anforderungen</th><th>Status</th></tr>'
+  + epics.map(([e, fs]) => fs.map((f, i) => '<tr>' + (i === 0 ? '<td rowspan="' + fs.length + '"><b>' + esc(e) + '</b></td>' : '')
+    + '<td>' + esc(f[0]) + mark(f[0]) + '</td><td>' + esc(f[1]) + '</td><td>' + esc(f[2]) + '</td><td>' + esc(f[3]) + '</td><td>' + esc(f[4]) + '</td><td>' + esc(f[5]) + '</td></tr>').join('')).join('');
+
+document.getElementById('foot').innerHTML = 'Reihenfolge: (1) Risiko zuerst · (2) Testwerkzeug vor Funktion · (3) Vorlaufzeiten früh anstoßen. '
+  + 'Je Meilenstein zwei Entscheidungen von dir: <b>Start Mx</b> (Arbeitsplan) und <b>Abnahme Mx</b> (Ende). Das <b>' + esc(projekt.gateName) + '</b> schließt die Phase ab. '
+  + 'Wellen-Prüfungen innerhalb eines Meilensteins macht der Product Manager selbst.';
+</script>
+</body>
+</html>

@@ -61,9 +61,28 @@ je Nutzerzug. **Jede Messung vermerkt, aus welchem Topf sie stammt.**
 
 ## 2. Messstand — jüngste Messung zuerst
 
-| Datum | Topf | USD je API-Aufruf | **USD je Nutzerzug** | Faktor | Grundlage |
-|---|---|---|---|---|---|
-| `<Datum>` | Entwicklung / Betrieb | `<…>` | `<…>` | `<…>` | `<Aufrufe / Nutzerzüge, Besonderheiten>` |
+| Datum | Lauf (Art) | Topf | USD je API-Aufruf | **USD je Nutzerzug** | Faktor | Summe USD | Freigabe USD | Grundlage |
+|---|---|---|---|---|---|---|---|---|
+| `<Datum>` | Probelauf / volle Runde N / **Nachprüfung zu Runde N** / Eval-Lauf | Entwicklung / Betrieb | `<…>` | `<…>` | `<…>` | `<…>` | `<…>` | `<Aufrufe / Nutzerzüge, Lauf-Nr., Teilläufe, Besonderheiten>` |
+
+**Jeder bezahlte Lauf bekommt eine Zeile — auch Probeläufe, Nachprüfungen und abgebrochene Teilläufe**
+(v3.9, B40). *Beleg (aus einem realen Projekt):* Für eine Nachprüfung und eine fünfte Runde fehlten die
+Zeilen; die Summe der Prüfrunden eines Meilensteins war dadurch nur rekonstruierbar, nicht ablesbar.
+Die Spalte „Freigabe USD" nennt den freigegebenen Betrag; die Freigabe selbst nennt die **exakte Zahl der
+Läufe bzw. Anrufe einschließlich Zusatzläufen und möglicher Teilläufe** (v3.9, F4) — sonst liegt die
+Abweichung schon in der Frage.
+
+**Kombinierte Kennzahl nach einer Nachprüfung (v3.9, F10).** Wird nach einer vollen Runde N nur ein Teil
+der Fälle nachgeprüft, gilt:
+1. **Ersetzungsregel:** Ein nachgeprüfter Fall ersetzt **genau** seinen Fall aus Runde N; alle anderen
+   Fälle bleiben aus Runde N. Kein Fall zählt doppelt, keiner fällt weg.
+2. **Kennzeichnung:** Der Wert heißt „Runde N **kombiniert**" und nennt, wie viele Fälle ersetzt wurden
+   („kombiniert, 7 von 48 ersetzt").
+3. **Beide Werte zeigen:** In jeder Prüfrunden-Übersicht (T12) und jeder Abnahme-Empfehlung stehen
+   Runde N **und** Runde N kombiniert nebeneinander. Eine Empfehlung, die nur den kombinierten Wert
+   nennt, ist nicht entscheidungsreif.
+*Warum:* Nachgeprüft werden nur die gefallenen Fälle — der kombinierte Wert kann deshalb nur steigen.
+Ohne sichtbaren Ausgangswert sieht eine Verbesserung durch Auswahl aus wie eine Verbesserung des Agenten.
 
 **Die Vergleichsbasis** — der Zustand, gegen den Verbesserungen gemessen werden — steht hier
 **fett markiert**. Ohne sie rechnet früher oder später jemand gegen einen Zwischenstand.

@@ -2,7 +2,7 @@
 
 > **Vorlage.** `/init` füllt dieses Dokument beim Projektstart: der komplette Nutzer-Ablauf
 > („Journey") von Anfang bis Ende, visuell, mit Verweisen auf Epics, Features (PROJ) und
-> Requirements. Beispiel eines gefüllten Golden Thread: BPA-Agent-Projekt, `docs/Golden-Thread.md`.
+> Requirements. Ein gefülltes Beispiel stammt aus einem realen Projekt (dort `docs/Golden-Thread.md`).
 
 **Was ist das?** Der rote Faden der Applikation — die eine Seite, auf der jeder (auch ein neuer Agent oder Mensch) die Gesamtstory sieht: Wer tut was in welcher Reihenfolge, und welches Epic/Feature/Requirement setzt es um.
 
@@ -44,10 +44,10 @@ flowchart TB
 
 **Status-Legende (Spalte „St."):** ⚪ noch nicht gestartet (Roadmap/Planned) · 🔵 als Nächstes dran (aktuelle/nächste Welle) · 🟡 in Arbeit/Test (In Progress/In Review) · 🟢 getestet & abgenommen (Approved/Deployed). Pflege: **ausschließlich der Orchestrator**, synchron mit `features/INDEX.md` (Quelle der Wahrheit) — nie von Hand; der Quality-Auditor prüft die Übereinstimmung.
 
-**Wireframe-Spalte:** `/wireframe` trägt nach der Freigabe (Tor D) den Link ein. **Bildergeschichte:** `docs/Storyboard.html` (aus `docs/Storyboard-Template.html` kopieren) blättert alle freigegebenen Wireframes in Journey-Reihenfolge durch — `/wireframe` pflegt das Manifest automatisch.
+**Wireframe-Spalte:** `/wireframe` trägt nach der Freigabe (Design-Gate) den Link ein. **Bildergeschichte:** `docs/Storyboard.html` (aus `docs/Storyboard-Template.html` kopieren) blättert alle freigegebenen Wireframes in Journey-Reihenfolge durch — `/wireframe` pflegt das Manifest automatisch.
 
 ## Pflege-Regel
 
-- Neues Feature oder Epic → eine Zeile in der Tabelle + ggf. ein Kasten im Diagramm. Erledigt der, der das Feature anlegt (`/init`, `/write-spec` bzw. der Orchestrator beim Tor-2-Abschluss).
+- Neues Feature oder Epic → eine Zeile in der Tabelle + ggf. ein Kasten im Diagramm. Erledigt der, der das Feature anlegt (`/init`, `/write-spec` bzw. der Product Manager bei der Abnahme Mx).
 - Status wird hier **nie** gepflegt — dafür ist `features/INDEX.md` da.
 - Faustregel: Wenn ein neuer Nutzer die App-Story nicht aus diesem Dokument versteht, fehlt hier etwas.

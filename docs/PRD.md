@@ -27,3 +27,5 @@ _What are you explicitly NOT building in this version?_
 ---
 
 Use `/requirements` to create detailed feature specifications for each item in the roadmap above.
+
+Planning terms (kit v3.9): Features are grouped into **Epics** and cut into **Pakete** (work packages); builders work in **Wellen** (waves). Each **Meilenstein** (milestone) has exactly two human decisions — **Start Mx** (work plan) and **Abnahme Mx** (acceptance); a project phase ends with a **phase gate** (e.g. POC-Gate). Milestones live in `docs/Meilensteine.md` (template `docs/templates/Meilensteine-Template.md`). Before each new epic: research first (`docs/templates/Research-Auftrag-Template.md`, `docs/templates/Synthese-Bericht-Template.md`).
