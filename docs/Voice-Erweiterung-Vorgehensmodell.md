@@ -5,7 +5,7 @@
 > (Telefon-Agent, Sprach-Widget). Erster Anwendungsfall: Voice-Agent-POC.
 > Die Dialogregeln für Sprache stehen getrennt in `.claude/rules/dialog-voice.md` (v0.1, unbewiesen).
 >
-> **Status:** Die Abläufe hier (Init aus Bestandsdokument, Tor V, Meilenstein-Bauplan) sind
+> **Status:** Die Abläufe hier (Init aus Bestandsdokument, Abnahme mit Go/Stopp-Messung, Meilenstein-Bauplan) sind
 > Verfahrensregeln und sofort anwendbar. Die **Sprach-Teststufen (§3)** sind eine Hypothese über
 > den besten Testaufbau; sie werden im Voice-Agent-POC erprobt und danach bestätigt oder angepasst.
 
@@ -29,21 +29,21 @@ führt `/init` **kein** Interview. Ablauf:
    `LÜCKE:` bzw. `WIDERSPRUCH:` eingetragen.
 4. **Nur die Lücken fragen:** eine Frage je Lücke, mit Empfehlung (Grill-Me), gebündelt in **einem**
    Fragebogen statt einzeln.
-5. **Echo + Challenge + Tor 0** wie gewohnt (Vorgehensmodell §4).
+5. **Echo + Challenge + Start Projekt** wie gewohnt (Vorgehensmodell §4).
 
 **Warum:** Das Interview von `/init` fragt ab, was schon geschrieben steht — genau die nicht
 wertstiftende Arbeit, die das System abschaffen soll. Die Herkunftszeile verhindert, dass der Agent
 „plausible" Anforderungen erfindet, die niemand bestellt hat.
 
-**Ergebnis:** Vom Konzept zum Tor 0 in einem Durchgang; dein Input = Lückenfragen + Freigabe.
+**Ergebnis:** Vom Konzept zu Start Projekt in einem Durchgang; dein Input = Lückenfragen + Freigabe.
 
 ---
 
 ## 2. Stack-Erweiterung für Sprach-Agenten (bewusste Abweichung vom festen Stack)
 
 **Was:** Der feste Stack (Blueprint §1) bleibt für Web-Oberfläche, Datenbank und Portal. Für die
-Sprache kommt eine **zweite Laufzeit** dazu. Abweichung dokumentiert und freigegeben an Tor 1 der
-Fundament-Welle.
+Sprache kommt eine **zweite Laufzeit** dazu. Abweichung dokumentiert und freigegeben bei Start M0
+(Fundament-Meilenstein), nach Alternativenvergleich (Vorgehensmodell §11).
 
 | Baustein | Technologie | Aufgabe in Alltagssprache |
 |---|---|---|
@@ -118,7 +118,7 @@ Audio — mit Angabe, wo".
 
 **Zuordnung zu den Kit-Stufen:** Stufe A je Paket = V1 + gezielte V2-Fälle; Stufe B = V1 als
 permanenter Regressionstest (`agent/` mit pytest) + V2-Suite vor jeder Welle, die Prompt oder
-Werkzeuge berührt (Verhaltens-Eval, N = 5); V3 nur für H-Fälle und an Tor V.
+Werkzeuge berührt (Verhaltens-Eval, N = 5); V3 nur für H-Fälle und zur Abnahme mit Go/Stopp-Messung.
 
 **Kosteneinheit (Ergänzung zu T11):** zusätzlich **Gesprächsminute** (Sprachminute je Anruf); jede
 Kostenmeldung nennt Minuten **und** Kosten je Minute.
@@ -130,10 +130,11 @@ V1 fängt die meisten Fehler ohne Sprachkosten; Menschen hören nur dort zu, wo 
 
 ---
 
-## 4. Tor V — Validierungs-Entscheidung
+## 4. Abnahme Mx mit Go/Stopp-Messung und POC-Gate — Validierungs-Entscheidung
 
-**Was:** Ein neues Tor für Vorhaben, die etwas **beweisen** sollen (POC, Spike, Pilot). Es steht am
-Ende jedes Validierungs-Meilensteins (§5). Tor R (Release-Abnahme) bleibt für Releases.
+**Was:** Für Vorhaben, die etwas **beweisen** sollen (POC, Spike, Pilot), ist die Abnahme eines
+Validierungs-Meilensteins eine **Abnahme Mx mit Go/Stopp-Messung**; am Ende der Phase steht das
+**POC-Gate** (früher „Tor V" bzw. „Gate V0 … V-POC"). Das Release-Gate bleibt für Releases.
 
 **Was der Orchestrator vorlegt:**
 1. **Messbericht** je Erfolgskriterium: Ziel · gemessen · Anzahl Fälle · je Sprache/Variante.
@@ -146,7 +147,7 @@ Ende jedes Validierungs-Meilensteins (§5). Tor R (Release-Abnahme) bleibt für 
 Zielwerte werden vor der Messung festgelegt und danach nicht verschoben (T11-Logik).
 
 **Warum:** Ein POC endet nicht mit einer Abnahme, sondern mit einer Entscheidung, ob weiter
-investiert wird. Ohne festes Tor wird diese Entscheidung aus dem Bauch getroffen.
+investiert wird. Ohne festes Gate wird diese Entscheidung aus dem Bauch getroffen.
 
 **Ergebnis:** Jeder Meilenstein endet mit einer gemessenen, dokumentierten Entscheidung von dir.
 
@@ -163,15 +164,16 @@ investiert wird. Ohne festes Tor wird diese Entscheidung aus dem Bauch getroffen
 | Validiert Annahme | Nummer aus der Annahmen-Tabelle (z. B. „Annahme 4: Gemini in der EU") |
 | Features / Pakete | `PROJ-x` / Wellen |
 | Abhängigkeiten | welche Meilensteine vorher abgeschlossen sein müssen |
-| Tor | V (Validierung) oder R (Release) |
+| Gate | Abnahme Mx mit Go/Stopp-Messung (Validierung) oder Release-Gate |
 | Mensch-Aufgaben | Konten, Anträge, Testanrufe — mit Vorlaufzeit |
 
-**Reihenfolge-Regel: Risiko zuerst.** Die riskanteste offene Annahme wird im frühesten möglichen
-Meilenstein geprüft — vor allem, was teuer wäre, falls sie fällt. Mensch-Aufgaben mit Vorlaufzeit
-(z. B. Rufnummern-Antrag) werden im ersten Meilenstein angestoßen, auch wenn sie erst später gebraucht werden.
+**Reihenfolge-Prinzipien:** gelten für jedes Projekt und stehen seit v3.9 im Kern —
+Vorgehensmodell §12 (Risiko zuerst, Testwerkzeug vor Funktion, Vorlaufzeiten früh anstoßen,
+„Muss vorher erledigt sein" je Abnahme). Sprach-Beispiel für eine Vorlaufzeit: der
+Rufnummern-Antrag wird im ersten Meilenstein angestoßen.
 
 **Bauplan-Landkarte:** `docs/Bauplan.html` bekommt über den Journey-Spalten eine
-**Meilenstein-Leiste** (M0 → M1 → …, je mit Tor und Status). Status kommt weiter **nur** aus
+**Meilenstein-Leiste** (M0 → M1 → …, je mit Gate und Status). Status kommt weiter **nur** aus
 `features/INDEX.md`; die Leiste zeigt Reihenfolge und Abhängigkeiten.
 
 **Warum:** Die bisherige Landkarte zeigt, *wo wir stehen*; der Bauplan muss zusätzlich zeigen,

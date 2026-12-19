@@ -26,12 +26,12 @@ Der größte Hebel. Jeder Klickpfad, den Stufe A **einmal** erkundet hat, wird *
 Diese Tätigkeiten sind deterministisch, ihr Ergebnis ist prüfbar — sie laufen als Haiku-Unteraufträge mit minimalem Kontext (nur der konkrete Auftrag, nie Projekthistorie): SQL-Dateien per MCP ausführen und Ergebnis tabellieren · `WELLE.md`/`INDEX.md`/Golden-Thread-Icons nachführen · Logs/Testausgaben zu Befundtabellen verdichten · Dateien nach exaktem Muster anlegen/kopieren. **Nie auf Haiku:** alles mit Entscheidungsspielraum.
 
 ### R5 — Kontext-Hygiene des Orchestrators
-- **Frische Sitzung pro Welle.** Der Stand lebt in Dateien (`WELLE.md`, INDEX, Specs) — eine neue Sitzung liest ihn in Minuten, eine alte schleppt ihn in jede einzelne Anfrage. Nach Tor 2 + Retro: Sitzung beenden, nächste Welle frisch starten.
+- **Frische Sitzung pro Welle.** Der Stand lebt in Dateien (`WELLE.md`, INDEX, Specs) — eine neue Sitzung liest ihn in Minuten, eine alte schleppt ihn in jede einzelne Anfrage. Nach dem Wellen-Abschluss (Wellen-Prüfung) + Retro: Sitzung beenden, nächste Welle frisch starten.
 - **Gezielt lesen, nie komplett.** Große Dateien nur in relevanten Ausschnitten; nie „zur Sicherheit" ganze Ordner einlesen.
 - **Builder liefern Befunde, keine Aufsätze.** Rückmeldeformat: Tabelle/Stichpunkte (was geändert, typecheck-Status, offene Punkte). Erklärprosa nur auf Nachfrage.
 
 ### R6 — Prüf-Staffelung (Qualität bleibt, Frequenz sinkt)
-Stufe A einmal pro Paket (dann R1) · Integrator-Typecheck nach jedem Merge (kostenlos) · **Quality-Audit (Fable) einmal pro Welle** — nicht pro Paket · deine Abnahme an Tor 2. Nichts davon entfällt — es läuft nur je einmal an der richtigen Stelle.
+Stufe A einmal pro Paket (dann R1) · Integrator-Typecheck nach jedem Merge (kostenlos) · **Quality-Audit (Fable) einmal pro Welle** — nicht pro Paket · deine Abnahme bei Abnahme Mx. Nichts davon entfällt — es läuft nur je einmal an der richtigen Stelle.
 
 ### R7 — Budget-Telemetrie im Wellen-Board
 `WELLE.md` bekommt je Paket eine Spalte „Runden/Auffälligkeiten". Bei der Retro prüft der Orchestrator: Welches Paket hat überproportional verbraucht und **warum** (Spec unklar? Szenario nicht skriptfähig? Kontext zu fett?) — die Antwort wird eine Regel. Budget-Bremse (Blaupause §5) bleibt aktiv.
@@ -55,4 +55,4 @@ Eine Tätigkeit darf nur dann auf ein günstigeres Modell, wenn **alle drei** ge
 
 ## 5. Erwartete Wirkung
 
-Grobe Schätzung nach Verbrauchsprofil: R1+R2 (Test-Tokens → Playwright/Compiler) ist typischerweise der größte Block, R5 (Kontext) der zweitgrößte, R3/R4 (Modell-Routing) der drittgrößte. Zusammen realistisch **40–60 % weniger Verbrauch pro Welle** bei identischen Qualitäts-Gates — die Gates selbst (DoR, Stufe A/B, Audit, Tore) werden nicht angefasst. Kontrolle: Telemetrie (R7) macht die Wirkung ab der ersten Welle messbar.
+Grobe Schätzung nach Verbrauchsprofil: R1+R2 (Test-Tokens → Playwright/Compiler) ist typischerweise der größte Block, R5 (Kontext) der zweitgrößte, R3/R4 (Modell-Routing) der drittgrößte. Zusammen realistisch **40–60 % weniger Verbrauch pro Welle** bei identischen Qualitäts-Gates — die Gates selbst (DoR, Stufe A/B, Audit, Gates) werden nicht angefasst. Kontrolle: Telemetrie (R7) macht die Wirkung ab der ersten Welle messbar.

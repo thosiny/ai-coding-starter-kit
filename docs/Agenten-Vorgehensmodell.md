@@ -172,7 +172,7 @@ nimmst du den End-to-End-Fluss selbst ab. Erst danach /deploy.
 
 ## 6. Mehrere Produkte, gemeinsame Ressourcen: der Shared Kernel
 
-**Was:** Wenn eine Applikation mehrere Produkte/Module hat (z. B. BPA-Interviews und ein künftiges Discovery-Kit), die gemeinsame Fundamente nutzen (User-Verwaltung, Auth, Datenbank-Kern), gelten drei Regeln:
+**Was:** Wenn eine Applikation mehrere Produkte/Module hat (z. B. ein Interview-Modul und ein künftiges Discovery-Modul), die gemeinsame Fundamente nutzen (User-Verwaltung, Auth, Datenbank-Kern), gelten drei Regeln:
 
 1. **Der Shared Kernel gehört niemandem und allen** — deshalb wird er wie eine Frozen Zone behandelt: Änderungen an Auth, User-Admin, gemeinsamen Tabellen oder gemeinsamen UI-Bausteinen laufen **immer sequenziell in einer eigenen Welle**, nie parallel zu anderer Arbeit, und nie beiläufig als Teil eines Produkt-Pakets.
 2. **Produkte, die den Kernel nur nutzen, dürfen parallel arbeiten** — der 3-Fragen-Test der Agenten-Blaupause §3.1 gilt unverändert, nur auf Modul-Ebene: keine gemeinsamen Dateien, keine gemeinsamen Schreibzugriffe, Kopplung nur über fixierte Nahtstellen-Verträge (der Kernel *ist* dann ein Vertrag: „Auth liefert dir user_id und Rolle — mehr weißt du nicht").

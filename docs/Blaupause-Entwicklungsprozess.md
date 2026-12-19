@@ -100,7 +100,7 @@ Epics ──► Features ──► User Stories ──► Tasks        ← Struk
 - Eine **Story** gehört zu genau einem **Feature**, ein **Feature** zu einem **Epic**.
 - Ein **Sprint** enthält Stories aus *verschiedenen* Epics/Features — Sprints schneiden quer durch die Struktur.
 - **Akzeptanzkriterien** verbinden Detaillierung (Phase C) mit Abnahme (Phase G) und Test (Phase F) — sie sind das gemeinsame Vokabular.
-- **DoR** ist das Tor *in* den Sprint, **DoD** das Tor *aus* dem Sprint heraus.
+- **DoR** ist die Eingangsprüfung *in* den Sprint, **DoD** die Ausgangsprüfung *aus* dem Sprint heraus.
 
 ---
 
