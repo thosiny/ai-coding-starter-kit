@@ -1,14 +1,21 @@
 # Verhaltens-Eval — <KI-Persona> (Vorlage)
 
+> Vorlage aus dem Profil `dialog` (v3.10); im Projekt unter `docs/templates/Verhaltens-Eval-Template.md`.
+
+**Worum es hier geht**
+- KR<n> — ein Kriterium dieses Evals (Präfix „KR", damit es nicht mit den Kommunikationsregeln K1/K2 verwechselt wird) — nichts
+- BUG-<xx> — Befund im Bug-Tracker, den das Kriterium künftig fängt — nichts
+- pass^k — in **allen** k Läufen bestanden — nichts, nur lesen
+
 > **Zweck:** Automatisch prüfen, ob eine KI-Persona im **echten Gespräch** ihre Regeln
 > **befolgt** — nicht nur, ob die Regeln im Prompt stehen. Diese Lücke ist bei
 > dialoglastigen Produkten die Hauptquelle wiederkehrender Fehler, und sie wird sonst
 > ausschließlich durch manuelles Testen gefunden.
 > **Wann diese Vorlage nutzen:** sobald ein Produkt eine KI-Persona hat, deren Verhalten
-> Anforderungen unterliegt (Reihenfolge, Erklärpflichten, Werkzeugaufrufe, Abbruch-Gates).
+> Anforderungen unterliegt (Reihenfolge, Erklärpflichten, Werkzeugaufrufe, Abbruch-Sperren).
 > **Wann nicht:** für reine Server-/UI-Logik — dafür genügen Vitest und Playwright.
 
-## Worum es hier geht
+## Begriffe
 - **Kriterium** — eine einzelne prüfbare Verhaltensregel.
 - **Runner** — das Skript, das ein Gespräch mit der Persona führt.
 - **Judge** — ein zweites Modell, das nur beurteilt, ob eine Sprachregel eingehalten wurde.
@@ -78,7 +85,7 @@ zusätzlich in der Abdeckungs-Tabelle des Testplans (Spur „M — Verhaltens-Ev
 
 | Klasse | Was | Bestanden ab | Warum |
 |---|---|---|---|
-| **Hart** (Gate-Kriterien) | Werkzeugaufruf erfolgt · kein Übergang ohne Freigabe · Reihenfolge eingehalten | **5/5** | Ein Gate, das in 4 von 5 Fällen hält, ist kaputt. |
+| **Hart** (Sperr-Kriterien) | Werkzeugaufruf erfolgt · kein Übergang ohne Freigabe · Reihenfolge eingehalten | **5/5** | Eine Sperre, die in 4 von 5 Fällen hält, ist kaputt. |
 | **Sprache** | Beispiele genannt · nachgefragt · vorher erklärt | **4/5** | Formulierungen dürfen schwanken; der Sinn muss ankommen. |
 
 **4/5 bei einem harten Kriterium** ist kein Teilerfolg, sondern der Befund „unzuverlässig" —
@@ -105,10 +112,27 @@ schlechter als ein sauberes Durchfallen, weil er sich im Handtest versteckt.
 
 | # | Bug-ID | Kriterium (Klartext) | Klasse | Wie geprüft |
 |---|---|---|---|---|
-| K1 | BUG-<xx> | <…> | Hart/Sprache | Zusicherung / Judge |
+| KR1 | BUG-<xx> | <…> | Hart/Sprache | Zusicherung / Judge |
+
+**Präfix (v3.9, B10):** Kriterien heißen KR1, KR2 … — nie K1, K2 (Kollision mit den
+Kommunikationsregeln). Laufende Projekte mit bestehender Zählung behalten sie, damit Vergleiche Runde
+N−1/N nicht brechen.
 
 **Schnitt der ersten Ausbaustufe:** Kriterien wählen, die **in einem Gesprächsverlauf** liegen
 — dann genügt ein Skript und ein Lauf. Kriterien aus anderen Dialogen kommen in Stufe 2.
+
+## 5a. Szenarien gehören zum Paket, das das Verhalten ändert (v3.9, K-T5)
+
+Ein Paket, das ein Werkzeug oder ein Verhalten **einführt oder ändert**, sucht im **selben Commit** alle
+Szenarien und Kriterien mit der **alten** Erwartung (z. B. „kein Werkzeug, Rückruf anbieten") und passt
+sie an. Die Liste der geänderten Szenarien steht im Paketbericht.
+
+*Beleg (aus einem realen Projekt):* Ein Paket machte „Termin verschieben" möglich; 16 Szenarien
+erwarteten weiter „kein Werkzeug, Rückruf" und fielen erst in der großen Prüfrunde — als scheinbare
+Fehler des Agenten.
+
+**Prüfsatz:** Die Wellen-Prüfung eines verhaltensändernden Pakets nennt die Suche (Suchbegriff, Treffer,
+angepasst ja/nein). Fehlt sie, ist das Paket nicht fertig.
 
 ## 6. Bericht
 
@@ -118,8 +142,8 @@ schlechter als ein sauberes Durchfallen, weil er sich im Handtest versteckt.
 - Gefallenes Kriterium mit Bug-ID → „**BUG-xx erneut aufgetreten**", Eintrag im Tracker wird
   **wieder geöffnet**.
 - Neue Abweichung ohne ID → nächste freie Nummer im Tracker.
-- Die Zeilen wandern in die Befundliste des Bauvorhabens — kein eigener Meldekanal.
+- Die Zeilen wandern in den Bug-Tracker (`docs/Bug-Tracker.md`) — kein eigener Meldekanal.
 
 ---
 **Grenze, ehrlich benannt:** Der Eval prüft **Adhärenz**, nicht Gesprächsqualität. Ob sich ein
-Dialog gut anfühlt, bleibt beim Menschen (Testregel T3).
+Dialog gut anfühlt, bleibt beim Menschen (Testregel T7, „Nur noch Mensch").

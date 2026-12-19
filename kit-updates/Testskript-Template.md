@@ -3,7 +3,7 @@
 > **Diese Vorlage wird nicht mehr verwendet.**
 > Nachfolger: **`docs/templates/Testfaelle-Template.md`**.
 
-**Was sich geändert hat und warum (Entscheidung Thorsten, 25.07.2026):**
+**Was sich geändert hat und warum (Entscheidung des Menschen, 25.07.2026):**
 Statt eines eigenen Testskript-Dokuments **je Bauvorhaben** gibt es jetzt **ein Testfall-Dokument
 je Feature** (`docs/tests/PROJ-<n>-<feature>.md`) mit **nummerierten Testfällen** (`TC-<n>-<lfd>`).
 Jeder Testfall trägt seinen Bezug zur User Story und zu den Anforderungen und wird abgearbeitet,

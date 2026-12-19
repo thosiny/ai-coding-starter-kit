@@ -17,8 +17,8 @@ import unittest
 HOOKS = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
-def run_hook(name, payload, project):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=project)
+def run_hook(name, payload, project, env_extra=None):
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=project, **(env_extra or {}))
     return subprocess.run([sys.executable, os.path.join(HOOKS, name)], input=json.dumps(payload),
                           capture_output=True, text=True, env=env, cwd=project, timeout=60)
 
@@ -138,6 +138,71 @@ class TypecheckOnStop(Base):
         os.symlink(tsc, os.path.join(self.dir, "web/node_modules/.bin/tsc"))
         outs = [json.loads(run_hook("typecheck-on-stop.py", {"session_id": "s1"}, self.dir).stdout or "{}") for _ in range(3)]
         self.assertEqual(outs[0].get("decision"), "block")
+        self.assertEqual(outs[1].get("decision"), "block")
+        self.assertIn("REISSLEINE", outs[2].get("systemMessage", ""))
+
+
+class TypecheckPython(Base):
+    """C6 (Kit v3.10, Profil voice): mypy über `uv run` für Ordner mit [tool.mypy]."""
+
+    PYPROJECT = "[project]\nname='a'\n[tool.mypy]\nstrict = true\n"
+
+    def fake_uv(self, script):
+        """Legt ein Ersatz-`uv` an; liefert PATH ohne echtes uv (nur Systemwerkzeuge + Ersatz)."""
+        bindir = os.path.join(self.dir, "_bin")
+        os.makedirs(bindir, exist_ok=True)
+        if script is not None:
+            p = os.path.join(bindir, "uv")
+            with open(p, "w") as fh:
+                fh.write("#!/bin/sh\n" + script)
+            os.chmod(p, 0o755)
+        git_dir = os.path.dirname(shutil.which("git"))
+        return {"PATH": bindir + os.pathsep + git_dir}
+
+    def stop(self, env, session="py"):
+        r = run_hook("typecheck-on-stop.py", {"session_id": session}, self.dir, env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout or "{}")
+
+    def test_no_py_changes_passes_without_running_mypy(self):
+        self.write("agent/pyproject.toml", self.PYPROJECT)
+        subprocess.run(["git", "add", "-A"], cwd=self.dir, check=True)
+        subprocess.run(["git", "commit", "-qm", "chore(kit): py"], cwd=self.dir, check=True)
+        out = self.stop(self.fake_uv("echo 'a.py:1: error: sollte nicht laufen'; exit 1\n"))
+        self.assertEqual(out, {})
+
+    def test_missing_uv_is_reported_not_passed(self):
+        self.write("agent/pyproject.toml", self.PYPROJECT)
+        self.write("agent/src/a.py", "x: int = 'y'\n")
+        out = self.stop(self.fake_uv(None))
+        self.assertNotEqual(out.get("decision"), "block")
+        self.assertIn("NICHT gelaufen", out.get("systemMessage", ""))
+        self.assertIn("uv fehlt", out.get("systemMessage", ""))
+
+    def test_mypy_missing_in_env_is_reported_not_passed(self):
+        self.write("agent/pyproject.toml", self.PYPROJECT)
+        self.write("agent/src/a.py", "x = 1\n")
+        out = self.stop(self.fake_uv("echo 'error: Failed to spawn: `mypy`' >&2; exit 2\n"))
+        self.assertNotEqual(out.get("decision"), "block")
+        self.assertIn("mypy startete nicht", out.get("systemMessage", ""))
+
+    def test_folder_without_tool_mypy_is_not_checked(self):
+        self.write("agent/pyproject.toml", "[project]\nname='a'\n")
+        self.write("agent/src/a.py", "x: int = 'y'\n")
+        self.assertEqual(self.stop(self.fake_uv(None)), {})
+
+    def test_mypy_clean_passes(self):
+        self.write("agent/pyproject.toml", self.PYPROJECT)
+        self.write("agent/src/a.py", "x = 1\n")
+        self.assertEqual(self.stop(self.fake_uv("echo 'Success: no issues found in 1 source file'; exit 0\n")), {})
+
+    def test_mypy_error_blocks_then_rips_cord(self):
+        self.write("agent/pyproject.toml", self.PYPROJECT)
+        self.write("agent/src/a.py", "x: int = 'y'\n")
+        env = self.fake_uv("echo 'src/a.py:1: error: Incompatible types in assignment  [assignment]'; exit 1\n")
+        outs = [self.stop(env, "s2") for _ in range(3)]
+        self.assertEqual(outs[0].get("decision"), "block")
+        self.assertIn("agent [mypy]", outs[0].get("reason", ""))
         self.assertEqual(outs[1].get("decision"), "block")
         self.assertIn("REISSLEINE", outs[2].get("systemMessage", ""))
 

@@ -1,9 +1,14 @@
-## Testregeln T1–T12 (v2.9 — verbindlich)
+## Testregeln T1–T12 (v3.0 — verbindlich)
 
 Gilt für ALLE Agenten, die Arbeit planen, bauen, prüfen oder übergeben: Orchestrator,
 Spec-Writer, Architekt, Builder, Tester A (`/qa-explore`), Tester B (`/qa`), Quality-Auditor.
 Ergänzt — ersetzt nicht — die Entscheidungen der Architektur-Notiz vom 21.07.2026
 (Story als Rückgrat, Given/When/Then, echte Testdaten, Mehrwert-Check).
+
+**Begriffe (v3.9, B2):** Je Meilenstein entscheidet der Mensch genau zweimal: **Start Mx**
+(Freigabe des Arbeitsplans) und **Abnahme Mx** (Ende des Meilensteins). Freigabe und Abschluss
+einer Bauwelle innerhalb eines Meilensteins heißen **Wellen-Prüfung** und macht der Product
+Manager selbst. Früher hießen diese Punkte „Tor 1" und „Tor 2"; Definitionen in `docs/Glossar.md` §4.
 
 **Warum es diese Regeln gibt.** Die Methodik war am 21.07. bereits entschieden und die Vorlage
 lag vor — trotzdem blieben Testpläne leere Skelette, der Testumfang wurde nicht vorgeschlagen,
@@ -85,14 +90,22 @@ Der Mensch bekommt eine **arbeitsfertige Testumgebung** und nichts zu basteln:
   vom Orchestrator hergestellt.
 - **Aufräumen macht die Maschine.** Der Mensch löscht **niemals** Sessions oder Testdaten und
   schreibt **niemals** SQL, weder zum Vorbereiten noch zum Aufräumen.
+- **Testdaten hängen am Lauftag (v3.9, F3).** Datumsabhängige Testdaten („am Freitag",
+  „morgen um 10") werden vor jedem Lauf gegen den Lauftag geprüft (Feiertage, Wochenende,
+  Monatswechsel) — oder der Test setzt eine **feste Bezugszeit** (Testuhr). Feiertagsfenster
+  stehen im Arbeitsplan als „keine Prüfläufe". *Belegt:* In einem realen Projekt fielen
+  Wunschtermine vom Lauftag aus auf einen Feiertag; der Lauf maß den Testaufbau statt den Agenten.
+  **Prüfsatz:** Ein Prüflauf ohne Vermerk „Lauftag geprüft" oder „feste Bezugszeit" ist nicht auswertbar.
 
 **Eine Testübergabe, die den Menschen SQL tippen oder eine URL zusammensetzen lässt, ist nicht
 übergabefähig** — genauso wie ein Verstoß gegen die Klartext-Regeln K1/K2.
 
 ### T4 — Teststrategie wählt der Mensch, der Orchestrator schlägt vor
 
-An Tor 1 legt der Orchestrator **drei Stufen mit Kosten und Nutzen** vor, plus eine Empfehlung
-mit Begründung. Der Mensch wählt.
+Mit dem Arbeitsplan zu **Start Mx** legt der Product Manager je Welle **drei Stufen mit Kosten
+und Nutzen** vor, plus eine Empfehlung mit Begründung. Der Mensch wählt dort **einmal** für den
+Meilenstein. Kommt später eine Welle hinzu, wählt der PM in der Wellen-Prüfung innerhalb des
+freigegebenen Rahmens selbst und meldet die Wahl im Abschlussbericht.
 
 | Stufe | Was läuft | Dein Zeitaufwand | Wann sinnvoll |
 |---|---|---|---|
@@ -117,7 +130,9 @@ bricht der Orchestrator ab und meldet — er läuft nicht still weiter.
 
 ### T5 — Vorher-Abgleich: Anforderungen und Stories vor dem Bau durchgehen
 
-**Bevor** gebaut wird, legt der Orchestrator am Tor 1 den fachlichen Stand zur Durchsicht vor —
+**Bevor** gebaut wird, legt der Product Manager mit dem Arbeitsplan zu **Start Mx** den
+fachlichen Stand zur Durchsicht vor (für eine nachträglich eingeplante Welle: in der
+Wellen-Prüfung, mit Rückfrage nur bei geändertem Umfang) —
 nicht den Bauplan, sondern **was gebaut werden soll**:
 
 1. **Je Story:** die Story in Klartext, die Anforderungen, die sie erfüllt, und die
@@ -130,7 +145,7 @@ nicht den Bauplan, sondern **was gebaut werden soll**:
 4. **Die Frage:** „Hast du Ergänzungen?"
 
 Ergänzungen des Menschen werden **vor dem Bau** zu Anforderungen (`REQ-`) und Stories — nie zu
-Notizen im Chat. *Warum dieses Tor:* Neun „Feedback-Runde"-Blöcke in den Specs sind der Beleg,
+Notizen im Chat. *Warum dieser Zeitpunkt:* Neun „Feedback-Runde"-Blöcke in den Specs sind der Beleg,
 dass fachliche Klärung heute **nach** dem Bau passiert. Das ist die teuerste Reihenfolge.
 
 # Block 2 — Beim Testen
@@ -153,7 +168,7 @@ Auslöser eintritt — mit Begründung, auch wenn vorher „schlank" gewählt wu
 
 | Art | Wohin | Ergebnis |
 |---|---|---|
-| **Fehler** — gebaut, funktioniert aber nicht wie vereinbart | Befundliste (T8) | `BUG-xx` |
+| **Fehler** — gebaut, funktioniert aber nicht wie vereinbart | zentraler Bug-Tracker (T8) | `BUG-xx` |
 | **Neue Anforderung** — funktioniert wie vereinbart, aber so wollen wir es nicht mehr | `docs/requirements.md` | neue `REQ-`, daraus eine Story, daraus Testfälle |
 
 **Es gibt keinen Fließtext-Abschnitt „Feedback-Runde" mehr.** Was keine Nummer bekommt,
@@ -165,7 +180,7 @@ existiert nicht — es wird sonst weder gebaut noch getestet noch wiedergefunden
 **Voreinstellung ist M.** „H" braucht eine Begründung in einem Satz, und nur vier Gründe sind
 zulässig: Sprach-/Dialogqualität · visuelles Zusammenspiel · echter Login end-to-end ·
 ausdrückliche Ansage des Menschen. Der Orchestrator **legt vor, er fragt nicht.**
-Klartext am Tor 1: „Von 12 Testfällen prüft die Maschine 10, du prüfst 2 — hier sind die zwei und warum."
+Klartext bei Start Mx: „Von 12 Testfällen prüft die Maschine 10, du prüfst 2 — hier sind die zwei und warum."
 
 **Der Schnitt — immer Maschine:**
 
@@ -173,7 +188,7 @@ Klartext am Tor 1: „Von 12 Testfällen prüft die Maschine 10, du prüfst 2 �
 |---|---|---|
 | Prompt-Struktur (Regel steht im Prompt) | Vitest-Prompt-Test | jede Prompt-Änderung |
 | Server-/Datenbanklogik | Vitest-Integrationstest (echte DB) | jede Routen-/Aktions-Änderung |
-| Verhaltens-Adhärenz des KI-Dialogs | Verhaltens-Eval (`evals/`), harte Kriterien als **pass^k** (in allen k Läufen bestanden, nie nur „mindestens einmal") | vor Tor 2 jeder Welle, die Prompt oder Werkzeuge berührt |
+| Verhaltens-Adhärenz des KI-Dialogs (nur mit Profil `dialog`, v3.10) | Verhaltens-Eval (`evals/`, Vorlage aus dem Profil), harte Kriterien als **pass^k** (in allen k Läufen bestanden, nie nur „mindestens einmal") | vor der abschließenden Wellen-Prüfung jeder Welle, die Prompt oder Werkzeuge berührt |
 | UI-Rauchtest | Playwright | jede UI-Änderung |
 | Zugriffsschutz / RLS | Integrationstest mit eingeschaltetem Zugriffsschutz | jede Datenänderung |
 | Regression | vollständiger Testlauf | vor jedem Push |
@@ -193,18 +208,24 @@ den R3 das kleine Modell vorsieht. Diese Regeln sollen das Testen **billiger** m
 
 ### T8 — Befunde und Nachweis
 
-- **Befundliste je Bauvorhaben:** `docs/tests/PROJ-<n>-befunde.md` nach
-  `docs/templates/Befundliste-Template.md`, zu Wellenbeginn leer angelegt.
+- **Zentraler Bug-Tracker ist Pflicht (v3.9, B21):** Alle Befunde stehen in **einer** Datei,
+  `docs/Bug-Tracker.md` — sie ist die einzige Quelle (D10). Eine Befundliste je Feature
+  (`docs/tests/PROJ-<n>-befunde.md`, Vorlage `docs/templates/Befundliste-Template.md`) ist nur
+  noch eine **abgeleitete Sicht** (gefiltert oder erzeugt), nie eine zweite gepflegte Liste.
+  *Belegt:* In einem realen Projekt führte ein Strang Listen je Feature und vergaß zwei; die
+  Regelprüfung fiel genau daran. **Prüfsatz:** Jede BUG-Nummer, die irgendwo zitiert wird, steht
+  im Tracker; eine Sicht, die vom Tracker abweicht, ist selbst ein Befund.
 - Je Befund: **BUG-ID** · **Testfall-ID**, bei dem er auffiel · Soll vs. Ist in Klartext ·
   Root-Cause-Zeile („Ursache: X. Diese Änderung entfernt X durch Y.") · Fix · der automatische
   Test aus der Einmal-Regel · Nachtest-Ergebnis.
 - **Eine Nummernvergabe:** IDs kommen aus `docs/Bug-Tracker.md`. Nie ein zweiter Nummernkreis.
 - **Der Testfall-Status ist der Abnahmenachweis.** Ein Testfall wird abgearbeitet, bis er
-  **geschlossen** ist (bestanden mit Datum). Das Tor-2-Briefing zitiert Testfall-Zeilen — keine Prosa.
+  **geschlossen** ist (bestanden mit Datum). Das Briefing zur Abnahme Mx zitiert Testfall-Zeilen — keine Prosa.
 - **Rückmeldung nur der Abweichungen:** Der Mensch meldet nur die nicht bestandenen Testfälle plus
   das beobachtete Ist-Verhalten — nie das ganze Protokoll.
-- **Kein Fix ohne Eintrag. Kein Tor 2 mit offenen Einträgen** — außer der Mensch verschiebt einen
-  ausdrücklich (Vermerk mit Datum).
+- **Kein Fix ohne Eintrag. Keine Abnahme Mx (und kein Wellen-Abschluss) mit offenen Einträgen
+  im Bug-Tracker** für die betroffenen Features — außer der Mensch verschiebt einen ausdrücklich
+  (Vermerk mit Datum und Wortlaut).
 
 ### T11 — Kostenmaßstab: Einheiten, Budget, Eskalation
 
@@ -293,7 +314,25 @@ automatisch zu teuer — man kann nicht eine der beiden Zahlen still aufweichen.
   (2) warum, (3) welche billigere Alternative es gäbe (weniger Durchläufe? kürzeres Szenario?
   günstigeres Modell für den Judge?). „Es ist eben teurer" ist keine Begründung.
 - **Über dem harten Abbruch** → **mitten im Lauf abbrechen**, nicht still weiterlaufen, und
-  melden. (Entspricht der Kostenbremse REQ-K-05.)
+  melden (Kostenbremse).
+
+**Schätzung und Freigabetext (v3.9, B35/F4/F5):**
+- **Die Kostenschätzung vor einem Lauf kommt aus dem letzten gemessenen vergleichbaren Lauf**
+  (Kosten je Zug bzw. je Dialogdurchlauf × geplante Anzahl), **berechnet im Werkzeug**, das den
+  Lauf startet — nicht aus Annahmen und nicht von Hand im Chat. Fehlt ein gemessener Lauf, sagt
+  das Werkzeug „Schätzung ungeeicht" (D14) statt einer Zahl. *Belegt:* Eine ungeeichte Schätzung
+  (8,32 USD) ließ die Kostenbremse einen Lauf vor dem ersten Gespräch anhalten; gemessen
+  kostete er 2,73 USD.
+- **Eine Freigabe nennt die exakte Anzahl** der Durchläufe **inklusive** Zusatzfälle und möglicher
+  Teilläufe (z. B. Wiederholung nach Ratenbegrenzung) und den Betrag dafür. *Belegt:* Freigegeben
+  waren 48 Durchläufe; die Matrix hatte 48 + 6 Zusatzfälle plus einen Teillauf → +14 %.
+- **Prüfsatz:** Die Freigabezeile und die Laufzeile im Kosten-Kompendium nennen dieselbe Anzahl;
+  weicht sie ab, ist das ein Befund.
+
+**Dienste- und Plattformkosten (v3.9, B9/F1):** T11 regelt Modellkosten je Lauf. Rechenzeit,
+Hosting, Telefonie und andere Dienste stehen in `docs/Budget-und-Dienste.md` (Vorlage
+`docs/templates/Budget-und-Dienste-Template.md`) mit Monatsbudget, Hochrechnung und Warnschwelle
+75 % — Verfahren im Vorgehensmodell §10. Die Hochrechnung verantwortet Claude, nicht der Mensch.
 
 **Nacheichung ist Pflicht — aber nur des Messstands.** Der Orchestrator trägt bei **jeder**
 Kostenmessung eine neue Zeile in die Messstand-Tabelle ein, mit Datum und Grundlage; nicht erst
@@ -324,11 +363,15 @@ Anrufer-Matrix, Eval-Lauf, Wellen-Testlauf mit Kennzahlen, gezielte Nachprüfung
 
 | Kennzahl | Ziel | Runde N−1 | Runde N |
 |---|---|---|---|
-| K1 Anliegen erkannt | ≥ 90 % | 97,9 % | 95,8 % ✓ |
-| K2 richtige Aktion | ≥ 90 % | 93,8 % | **89,6 % ✗** |
+| KZ1 Anliegen erkannt | ≥ 90 % | 97,9 % | 95,8 % ✓ |
+| KZ2 richtige Aktion | ≥ 90 % | 93,8 % | **89,6 % ✗** |
+
+**Kennzahl-Kürzel (v3.9, B10):** Neue Projekte nummerieren Kennzahlen mit **KZ1, KZ2, …** — „K1/K2"
+sind die Kommunikationsregeln. Laufende Projekte behalten ihre Kürzel, damit Berichte über die
+Runden vergleichbar bleiben; der Kopf-Block (K2) erklärt sie dort.
 
 **Regeln:**
-- Je Kennzahl eine Zeile: Kürzel **und** Klartext-Name (K1), Zielwert mit Einheit, Wert der
+- Je Kennzahl eine Zeile: Kürzel **und** Klartext-Name (Regel K1), Zielwert mit Einheit, Wert der
   **vorigen vergleichbaren** Runde und der aktuellen Runde.
 - In der aktuellen Spalte steht hinter jedem Wert **✓** (Ziel erreicht) oder **✗** (verfehlt).
   Verfehlte Werte der vorigen Runde tragen ebenfalls ✗.
@@ -341,6 +384,21 @@ Anrufer-Matrix, Eval-Lauf, Wellen-Testlauf mit Kennzahlen, gezielte Nachprüfung
   Abweichung zur Freigabe) und der **nächste Schritt**.
 - Dieselbe Tabelle steht im Analyse- bzw. Ergebnisdokument der Runde (`docs/tests/…`), damit sie
   ohne Chat wiederzufinden ist.
+- **Kombinierte Kennzahl nach einer Nachprüfung (v3.9, F10):** Wird nur ein Teil der Fälle
+  nachgeprüft, darf der kombinierte Wert gezeigt werden — nach dieser Ersetzungsregel: ein
+  nachgeprüfter Fall **ersetzt** genau seinen Fall der Hauptrunde (gleiches Szenario, gleiche
+  Variante); nicht nachgeprüfte Fälle zählen mit ihrem Hauptrunden-Ergebnis. Die Spalte heißt
+  „Runde N kombiniert" und steht **neben** der Spalte der Hauptrunde — **beide Werte werden
+  gezeigt**, nie nur der kombinierte. Zwischen Hauptrunde und Nachprüfung darf sich nur das
+  geändert haben, was die Nachprüfung prüfen soll; sonst ist es eine neue Runde.
+- **Jede Kennzahl hat eine Gegenprobe, die rot werden kann (v3.9, B20).** Bevor eine Kennzahl in
+  eine Gate-Empfehlung eingeht, wird einmal ein Fall gebaut oder gewählt, bei dem sie **verfehlt**
+  sein muss — zeigt sie dann trotzdem „erreicht", misst sie nicht. **Messung aus Nutzersicht
+  beginnt beim Nutzer:** Wartezeiten und Kosten werden ab der Handlung des Nutzers gezählt (inkl.
+  Kaltstart) und als bezahlte Aufrufe, nicht aus Sicht eines Hilfsmittels. *Belegt, dreifach:* eine
+  Sprachverhaltens-Kennzahl zählte Soll = Ist als Erfolg, ohne zu messen; API-Aufrufe wurden aus
+  Simulatorsicht statt bezahlt gezählt; eine Latenzmessung begann erst nach dem Verbindungsaufbau
+  und versteckte den Kaltstart.
 
 # Block 3 — Betrieb
 
@@ -355,7 +413,8 @@ sein Team:
 Dazu eine Pflichtzeile: „**Parallel: <n> von maximal <MAX_PARALLEL_BUILDERS> Buildern.**"
 Läuft die Welle sequenziell, muss der Orchestrator **begründen, warum nicht parallel**
 (Fundament-/Shared-Kernel-Arbeit, gemeinsame Dateien, Abhängigkeit, Frozen Files) — und nennen,
-was bei anderem Schnitt parallel laufen **könnte**. Am Tor 2 folgt der Soll-Ist-Abgleich:
+was bei anderem Schnitt parallel laufen **könnte**. In der abschließenden Wellen-Prüfung folgt
+der Soll-Ist-Abgleich (zusammengefasst im Abschlussbericht zur Abnahme Mx):
 welches Team wirklich lief, wie viele Fix-Runden je Paket, welche Reißleine nah war.
 
 ### T10 — Zwei Spuren: der Mensch wartet nie
@@ -369,7 +428,7 @@ Pflichten des Orchestrators:
 1. **Immer 2–3 Stories im Verfeinerungs-Zustand halten**, damit der Mensch nie auf den Bau wartet.
 2. **Jede Statusmeldung endet mit „Woran du jetzt parallel arbeiten kannst:"** — konkret, mit
    Datei und Frage. Ein Statusbericht ohne diesen Abschluss ist unvollständig.
-3. **Tor 1 der nächsten Welle darf geöffnet werden, während die aktuelle noch baut** — sofern
+3. **Die nächste Welle darf in der Wellen-Prüfung freigegeben werden, während die aktuelle noch baut** — sofern
    keine gemeinsamen Dateien und keine Shared-Kernel-Arbeit betroffen sind.
 
 **Ehrliche Grenze:** Der Input des Menschen darf beliebig vorauslaufen. Das **Bauen** bleibt bei
@@ -379,14 +438,16 @@ Pflichten des Orchestrators:
 
 ### Durchsetzung
 
-- **Tor 1** ist gesperrt ohne: Vorher-Abgleich mit mindestens einem selbst benannten Schwachpunkt (T5) ·
+- **Start Mx** (und die Wellen-Prüfung zum Start einer nachträglich eingeplanten Welle) ist
+  gesperrt ohne: Vorher-Abgleich mit mindestens einem selbst benannten Schwachpunkt (T5) ·
   Teststrategie-Vorschlag mit drei Stufen (T4) · Testfälle mit Story- und Anforderungs-Bezug (T1/T2) ·
   Abdeckungs-Spuren M/H mit begründeten H-Fällen (T7) · Team-Ausweis (T9).
-- **Tor 2** ist gesperrt ohne: Prüfrunden-Übersicht der letzten Testrunde (T12) · alle Testfälle geschlossen (T8) · leere Befundliste (T8) ·
-  bei prompt-berührenden Wellen den Eval-Bericht · neue Anforderungen aus der Explorationsrunde
-  als `REQ-` + Story erfasst (T6).
+- **Abnahme Mx** (und die abschließende Wellen-Prüfung) ist gesperrt ohne: Prüfrunden-Übersicht
+  der letzten Testrunde (T12) · alle Testfälle geschlossen (T8) · **keine offenen Einträge im
+  zentralen Bug-Tracker** für die betroffenen Features (T8) · bei prompt-berührenden Wellen den
+  Eval-Bericht · neue Anforderungen aus der Explorationsrunde als `REQ-` + Story erfasst (T6).
 - Der **Quality-Auditor** prüft T1–T8 als eigene Kategorie „Testnachweis"; ein Verstoß ist ein
-  FAIL und blockiert Tor 2.
+  FAIL und blockiert die Abnahme Mx.
 - Alle Ausgaben an den Menschen folgen zusätzlich K1/K2 (`.claude/rules/kommunikation.md`).
 - Die DoR-/DoD-Häkchen in `docs/Agenten-Vorgehensmodell.md` §5 sind die **Prüfstelle**, diese
   Datei ist die **Quelle** — bei Abweichung gilt diese Datei.

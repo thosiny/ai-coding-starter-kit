@@ -1,5 +1,9 @@
 ## Dialogregeln D1–D14 (v1.1 — verbindlich)
 
+> **Profil `dialog`** (v3.10). Im Projekt installiert unter `.claude/rules/dialog.md`; gilt nur in Projekten,
+> deren `CLAUDE.md` die Zeile `Profile: dialog` (bzw. `dialog, voice`) trägt. Bei zwei oder mehr Kanälen
+> zusätzlich `.claude/rules/mehrkanal.md` (MK1–MK4).
+
 Gilt für **jedes zielgeführte Gespräch**, das eine Anwendung mit einem Menschen führt: ein
 Einrichtungs-Assistent, ein Interview, eine geführte Prüfung. Ergänzt — ersetzt nicht — die
 Testregeln T1–T11 und die Kommunikationsregeln K1/K2.
@@ -266,4 +270,5 @@ Regel — und sie wird einmal absichtlich rot gemacht, bevor sie als Wächter gi
   der in einer Kopie behoben wurde, kehrt in der anderen zurück. *So ist es tatsächlich passiert —
   die Werkzeug-Schleife war in einem Gespräch längst gelöst und wurde in das zweite nicht
   mitgenommen.* Zusammenziehen ist **Shared-Kernel-Arbeit**: eigene, sequenzielle Welle.
+- Läuft ein Gesprächskern über mehrere Kanäle, gelten zusätzlich MK1–MK4 (`.claude/rules/mehrkanal.md`).
 - Alle Ausgaben an den Menschen folgen zusätzlich K1/K2.

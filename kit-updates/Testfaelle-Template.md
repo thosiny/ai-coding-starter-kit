@@ -4,9 +4,15 @@
 > User Story und den Anforderungen, die er nachweist. Wird abgearbeitet, bis jeder Testfall
 > **geschlossen** ist. Ersetzt das frühere „Testskript je Build".
 > **Wer füllt es:** `/write-spec` erzeugt die Testfall-Köpfe (Nummer, Story, Anforderungen,
-> Kriterium). Der **Orchestrator** ergänzt Testdaten, Zugang, URL und die Schritte **vor** Tor 1.
+> Kriterium). Der **Orchestrator** ergänzt Testdaten, Zugang, URL und die Schritte **vor** der Wellen-Prüfung zum Baustart.
 > **Ablage:** `docs/tests/PROJ-<n>-<feature>.md` (lebende Datei).
 > **Sprache:** Klartext (K1) — jeder Schritt muss ohne Rückfrage ausführbar sein.
+
+**Worum es hier geht**
+- PROJ-<n> — <Klartext-Name> — testen (nur die H-Fälle)
+- TC-<n>-<lfd> — Testfall-Nummer — nur die Fälle mit Spur H prüfst du selbst
+- PROJ-<n>/PKT-<m> — Paket (User Story), zu dem der Testfall gehört — nichts
+- M / H — Maschine prüft / du prüfst — nichts
 
 ## Kopf
 - **Feature:** PROJ-<n> — <Klartext-Name>
@@ -44,6 +50,7 @@
 - **Story:** PROJ-<n>/PKT-<m> · **Anforderungen:** REQ-<…> · **Kriterium:** AC<…>
 - **Spur:** M | H · **Ablaufart:** skriptfähig | explorativ
 - **Status:** offen | bestanden (<Datum>) | gefallen → BUG-<xx>
+  *(Status nur aus einem Beleg schließen: Lauf-Nummer, Datei oder Datum der Prüfung durch den Menschen — v3.9, B3/B4e)*
 - **Gegeben:** <Ausgangslage>
 - **Wenn:** <konkrete Aktion, Klick für Klick, mit echten Beispielwerten>
 - **Dann (Soll):**
@@ -69,21 +76,21 @@
 
 | Beobachtung | Art | Wohin | Nummer |
 |---|---|---|---|
-| <…> | Fehler | Befundliste | BUG-<xx> |
+| <…> | Fehler | Bug-Tracker | BUG-<xx> |
 | <…> | neue Anforderung | `docs/requirements.md` + neue Story | REQ-<…> → PROJ-<n>/PKT-<m> |
 
 > **Keine Beobachtung ohne Nummer.** Was hier keine Nummer bekommt, wird weder gebaut noch
 > getestet noch wiedergefunden. Es gibt keinen Fließtext-Abschnitt „Feedback-Runde" mehr.
 
-## Übersicht (für das Tor-2-Briefing, T8)
+## Übersicht (für die Wellen-Prüfung und die Abnahme Mx, T8)
 
 | Testfall | Kurzname | Story | Anforderung | Spur | Status |
 |---|---|---|---|---|---|
 | TC-<n>-01 | <…> | PROJ-<n>/PKT-<m> | REQ-<…> | M | bestanden (<Datum>) |
 
 ---
-**Abnahmeregel (Tor 2):** abnahmereif, wenn **jeder Testfall geschlossen** ist, der
-Mehrwert-Check bestanden ist, `docs/tests/PROJ-<n>-befunde.md` keine offenen Einträge hat und
+**Abnahmeregel (Abnahme Mx):** abnahmereif, wenn **jeder Testfall geschlossen** ist, der
+Mehrwert-Check bestanden ist, der Bug-Tracker (`docs/Bug-Tracker.md`) für PROJ-<n> keine offenen Einträge hat und
 alle neuen Anforderungen aus der Explorationsrunde als `REQ-` + Story erfasst sind.
 **Einmal-Regel (T7):** Zu jedem Befund, den der Mensch gefunden hat, entsteht im selben Fix-Zug
 ein automatischer Test, der ihn künftig fängt.

@@ -20,6 +20,54 @@
 > for f in .claude/rules/*.md; do diff -q "kit-updates/rules-$(basename $f)" "$f" >/dev/null 2>&1 || echo "ABWEICHUNG: $f"; done
 > ```
 
+## v3.10 (installiert 19.12.2026 durch Claude): Profile `dialog` und `voice` · Python-Prüfung
+
+**Worum es hier geht:**
+| Kürzel | Klartext-Name | Was du damit tust |
+|---|---|---|
+| Profil | Zusatz-Regelwerk für eine Art von Anwendung (z. B. Gespräche, Telefon), das ein Projekt bewusst einschaltet | nichts — der PM schlägt die Profile beim Projektstart vor |
+| S5/S6, MK1–MK4 | neue Sprachregeln („Hören vor Sprechen", deterministische Nachbearbeitung) und Mehrkanal-Regeln | nichts |
+
+**Was:** Strukturprüfung des Kerns und Voice-/Dialog-Inhalte aus `proposals/2026-12-19-kit-update.md` (freigegeben 19.12.2026 14:42).
+- Neu `profiles/dialog/` (D1–D14, Mehrkanal-Regeln MK1–MK4, Dialog-Entwurf, Verhaltens-Eval) und `profiles/voice/` (S1–S6 mit Belegstand, „Bekannte Fallen", voice-agent-dev, voice-tester, Voice-Vorgehensmodell, ruff-Vorlage, CI-Job-Vorlage). Je Profil `PROFIL.md` mit Zielorten im Projekt.
+- Kern entkoppelt: Dialog-/Voice-Verweise im Kern sind bedingt („nur mit Profil …"); Projekte tragen in ihrer `CLAUDE.md` eine Zeile `Profile: …`; `/scaffold` und `/kit-update` kopieren die Profil-Dateien an ihre Zielorte.
+- Teststufen bei Sprache heißen Text-Test / Anrufer-Test / Echter Anruf; Befundklasse „Grenze Spracherkennung".
+- Kern-Grundsatz „Lücke melden, nie füllen" in `rules/general.md` (D14-Verweise im Kern damit auch ohne Profil definiert).
+- Typprüf-Hook prüft auch Python (`uv run mypy`, wo `[tool.mypy]` konfiguriert ist).
+
+**Prüfsatz:** `ls .claude/rules .claude/agents | grep -c "dialog\|voice"` → `0`; `python3 .claude/hooks/tests/test_hooks.py` → OK (21 Tests).
+
+**Folgen für laufende Projekte:** Beim Übertragen in ein Projekt mit Gesprächen zuerst die Zeile `Profile: dialog, voice` in dessen `CLAUDE.md`, dann die Profil-Dateien an die Zielorte aus `PROFIL.md` — die Dateien liegen dort dann am gewohnten Ort.
+
+## v3.9 (installiert 19.12.2026 durch Claude): Entscheidungspaket · Research-first · Gate-Begriffe · Parallelbetrieb · Nachweis-Vorprüfung · Web-Lint
+
+**Worum es hier geht:**
+| Kürzel | Klartext-Name | Was du damit tust |
+|---|---|---|
+| Start Mx / Abnahme Mx / POC-Gate | deine zwei Entscheidungen je Meilenstein und das Phasen-Gate („Tor" gibt es nicht mehr) | wie bisher entscheiden |
+| E1…En | nummerierte Entscheidungen im Entscheidungspaket | „alle übernehmen" oder Abweichung nennen |
+| V1–V3 | deine Vorgaben vom 19.12.: Entscheidungspaket, du suchst nichts selbst, erst recherchieren | nichts |
+
+**Was:** Teil 2–5 der Vorschlagsliste `proposals/2026-12-19-kit-update.md` (Kern), freigegeben 19.12.2026 14:42; Anlagen A–C mit Belegen.
+- **V1** Entscheidungspaket bei Start Mx (E1…En, Prüfbudget-Rahmen je Checkpoint, Folgeaktionen wörtlich, volle Umsetzungsbefugnis, Einwegtür-Liste, Rückfragen-Zähler Ziel 0) — `/product-manager`, `docs/templates/Entscheidungsvorlage-Template.md`, Vorgehensmodell §8.
+- **V2** du suchst nichts selbst (Connector → Chrome → erst dann du; Dritte bekommen eine fertige Nachricht) — `rules/kommunikation.md` K4, PM-Skill.
+- **V3** Research-first: neuer Skill `/research`, Agent `synthesis-moderator`, Vorlagen Research-Auftrag (überarbeitet) und Synthese-Bericht mit Übernehmen-oder-Bauen-Tabelle; Auslöser Projekt-/Epic-Start, Neuland, dritte gleiche Befundklasse.
+- Gate-Begriffe überall (B2), Git-Hoheit der Agenten überall (B1), Regeln für mehrere Stränge auf einem Repo inkl. Versionsvergabe durch den Integrator (B4/K-T1/F11), Bereitstellung gilt erst, wenn live bestätigt (B5), Budget und Dienste mit Hochrechnung durch Claude (B9/F1), gestufter Prüfablauf (B8/F3), zentraler Bug-Tracker (B21), Architektur nur nach Alternativenvergleich + ADR, kein Lock-in (B22/E10), neuer Skill `/handover` (B14), Kommunikationsregeln K3 („Einschätzung Claude", Entscheidungslog) und K4.
+- Neue Vorlagen: Entscheidungsvorlage, Synthese-Bericht, ADR, Mensch-Aufgaben, Budget-und-Dienste, Meilensteine, Bug-Tracker, Bauplan-Template.html (ersetzt `docs/Bauplan-Beispiel.html`); `docs/Kuerzel-Legende.md` neu.
+- **B3** `scripts/kit-checks/nachweis_vorpruefung.py` läuft vor jeder Regelprüfung (26 Tests inkl. absichtlich roter Gegenproben; Probelauf am POC M7: 58 Befunde derselben Arten wie die M7-Regelprüfung).
+- **C5** Web-Lint repariert: `next lint` existiert in Next 16.1.1 nicht mehr → ESLint 9 Flat Config `eslint.config.mjs`, `npm run check` (Lint, Typprüfung, Test, Build); CI-Vorlage `.github/workflows/ci.yml`; Bereitstellungs-Vorlage `scripts/kit-checks/deploy_nach_gruener_ci.sh` (nur hinter grüner CI, Live-Versionsprüfung). `package-lock.json` synchron.
+
+**Prüfsatz:**
+```bash
+python3 .claude/hooks/tests/test_hooks.py && python3 -m unittest discover -s scripts/kit-checks/tests && npm run check
+grep -rn "Tor [12D]" .claude docs CLAUDE.md | grep -v "früher"
+```
+**Erwartet:** alle Tests OK, Build fertig; der zweite Befehl zeigt nur die zwei Zeilen der Spalte „früher" in `docs/Agenten-Vorgehensmodell.md` §3.
+
+**Hinweis zur Einordnung (Einschätzung Claude):** Viele Punkte dieses Laufs sind Agenten-Lehren aus nur einem Projekt. Sie stehen im Kern, weil du die Liste ausdrücklich freigegeben hast; die neue Regel „zweiter Beleg vor dem Kern" (E8) gilt ab dem nächsten Lauf.
+
+**Folgen für laufende Projekte:** Übernahme ins POC-Repo erfolgt als eigener, angekündigter Schritt (lesende Teile zuerst; Hooks erst nach Abnahme M7).
+
 ## v3.8 (installiert 19.12.2026 durch Claude): Hooks erzwingen die Guardrails · Silent-Failure-Hunter · doppelte Prüfung · pass^k
 
 **Worum es hier geht:**
@@ -461,3 +509,4 @@ kein neues Kürzel ohne Eintrag dort.
 | Datum | Stichtag (gesammelt ab) | Vorschlagsdatei | Version danach |
 |---|---|---|---|
 | 19.12.2026 | ECC v2.2.3 (Stand 19.11.2026) — fremde Quelle, kein Projekt-Stichtag | `proposals/2026-12-14-kit-update-ecc.md` (Nr. 1–6 eingebaut) | v3.8 |
+| 19.12.2026 | voice-agent-poc (beide Stränge, Stand 19.12. 11:00) + Rückmeldungen beider PMs | `proposals/2026-12-19-kit-update.md` + Anlagen A–C | v3.9, v3.10 |
