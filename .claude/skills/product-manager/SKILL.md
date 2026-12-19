@@ -60,7 +60,7 @@ Before you hand the human **any** task, go through this order and record which s
 - Prüfsatz: a human task that contains "schau nach", "prüfe", "suche", "lies nach" or a value you could have
   read yourself is **not deliverable** (same standing as a K1/K2 violation).
 
-**Task list (v3.9, B11):** every human task lives in `docs/Mensch-Aufgaben.md` (from the kit template; A1…,
+**Task list (v3.9, B11):** every human task lives in `docs/Mensch-Aufgaben.md` (from `docs/templates/Mensch-Aufgaben-Template.md`; A1…,
 Wozu · Bis · Aufwand · Status · Kommentar; pull before taking the next free number). Bundle setup items into
 **one** Setup-Block per phase. When the human says **"Aufgaben"**, answer with a selection query (question
 tool with multi-select) of all open tasks to tick off, plus a free-text field for comments; write the answers
@@ -69,9 +69,9 @@ back into the file in the same turn.
 ## Before starting a phase
 Read, in this order: `CLAUDE.md` (incl. `MAX_PARALLEL_BUILDERS`) · `docs/Meilensteine.md` (scope, checkpoint,
 gate, **"Muss vorher erledigt sein (Approved)"** list of the milestone — B29: every Abnahme names the features
-that must be Approved before it; missing → add it from the kit template) · `features/INDEX.md` + the specs in
+that must be Approved before it; missing → add it from `docs/templates/Meilensteine-Template.md`) · `features/INDEX.md` + the specs in
 scope · `docs/requirements.md` · `.claude/rules/testen.md`, `kommunikation.md` (+ the active profile rules) ·
-`.claude/agents/*.md` (fixed models) · `docs/Budget-und-Dienste.md` · `docs/Mensch-Aufgaben.md` · the previous
+`.claude/agents/*.md` (fixed models) · `docs/Budget-und-Dienste.md` (from `docs/templates/Budget-und-Dienste-Template.md`) · `docs/Mensch-Aufgaben.md` · the previous
 phase's report in `docs/plans/` (lessons, open deltas) · if another stream works on the same repo: its handover.
 
 Check Definition of Ready for every package in scope. A package that is not ready does not get planned
@@ -137,8 +137,8 @@ understand the phase in two minutes:
 
 The approved version is the **baseline** — keep section 2 frozen. Section 2b is the current plan.
 
-**One plan-page source per stream (v3.9, B13):** the progress page (`docs/Bauplan.html` from the kit
-template, or one file per stream) is the **single source**; any published artifact or second copy is
+**One plan-page source per stream (v3.9, B13):** the progress page (`docs/Bauplan.html` from
+`docs/templates/Bauplan-Template.html`, or one file per stream) is the **single source**; any published artifact or second copy is
 **generated from it**, never edited by hand. Two hand-maintained copies drift — that is a D10 violation.
 
 ## Step 1b — Start Mx = the decision package (v3.9, V1)
