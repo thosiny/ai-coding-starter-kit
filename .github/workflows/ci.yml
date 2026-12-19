@@ -1,0 +1,60 @@
+# CI des Kits (v3.9, C5 / B4 / B18) — läuft bei jedem Push und Pull Request.
+#
+# Klartext: Jede Änderung wird hier genauso geprüft wie lokal vor „fertig": Lint (Regeln für
+# sauberen Code, inkl. React-Hook-Regeln), Typprüfung, Tests, Build — dieselben Befehle wie
+# `npm run check` (Lehre B18: lokale Prüfung = CI-Prüfung). Dazu die Wächter-Tests der Kit-Hooks
+# und des Vorprüf-Skripts (scripts/kit-checks).
+# Keine Geheimnisse: dieser Ablauf braucht keine Schlüssel und liest keine.
+# „Grün" wird nur mit Lauf-Nummer gemeldet (general.md, B4e). Bereitstellung nur hinter grüner CI:
+# scripts/kit-checks/deploy_nach_gruener_ci.sh (B4b/B5).
+#
+# Profil voice (Python-Sprach-Agent): den Job aus profiles/voice/templates/ci-python-job.yml
+# unter `jobs:` einfügen (ruff + mypy + pytest im Ordner agent/), sobald das Profil aktiv ist.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Je Branch läuft nur der jüngste Stand; ein neuer Push bricht den alten Lauf ab — außer auf main:
+# dort wird jeder Merge vollständig geprüft (B4a: erst grün auf main, dann der nächste Merge).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  web:
+    name: web (Lint, Typprüfung, Tests, Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  kit-checks:
+    name: Kit-Prüfungen (Hooks, Vorprüf-Skript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      # Kein setup-python: der Runner bringt python3 mit; die Prüfungen brauchen nur die Standardbibliothek.
+      - run: python3 --version
+      - name: Wächter-Tests der Kit-Hooks
+        run: python3 .claude/hooks/tests/test_hooks.py
+      - name: Tests der Nachweis-Vorprüfung
+        run: python3 scripts/kit-checks/tests/test_nachweis_vorpruefung.py
+      - name: Bereitstellungs-Vorlage ist gültiges Bash
+        run: bash -n scripts/kit-checks/deploy_nach_gruener_ci.sh

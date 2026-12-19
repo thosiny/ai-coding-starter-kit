@@ -40,3 +40,13 @@ next-env.d.ts
 
 # Kit-Hooks: Zählerstände der Typprüfungs-Reißleine (lokal)
 .claude/.cache/
+
+# Python-Caches (Kit-Prüfskripte, Profil voice: ruff/mypy/pytest)
+__pycache__/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Playwright-Ausgaben
+/test-results/
+/playwright-report/

@@ -10,3 +10,4 @@
 
 | Datei (relativ zum Projekt) | Datum | Grund in Klartext | freigegeben von |
 |---|---|---|---|
+| .eslintrc.json | 19.12.2026 | Umstellung ESLint 9 Flat Config (C5): alte Datei entfernt, ersetzt durch eslint.config.mjs; Lint-Befehl `eslint .` statt `next lint` (in Next 16 entfernt) | freigegeben von Thorsten, Vorschlagsliste 19.12.2026 |

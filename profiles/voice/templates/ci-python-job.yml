@@ -1,0 +1,29 @@
+# CI-Job-Vorlage Python-Prüfung — Profil voice (Kit v3.10, C6)
+# Einfügen in .github/workflows/ci.yml unter `jobs:` (gleiche Einrückung wie `web:`).
+# Klartext: prüft den Sprach-Agenten im Ordner agent/ mit denselben Befehlen wie lokal
+# (B18: lokale Prüfung = CI-Prüfung) — Lint (ruff), Typprüfung (mypy), Tests (pytest).
+# Voraussetzungen im Projekt: agent/pyproject.toml mit [tool.mypy] und ruff + mypy + pytest in der
+# dev-Gruppe (`uv add --dev ruff mypy pytest`), agent/ruff.toml aus profiles/voice/templates/,
+# agent/uv.lock eingecheckt. Keine Geheimnisse in diesem Job.
+# Einführung: zuerst mit `continue-on-error: true` beim ruff-Schritt (nur Hinweis), Befunde
+# abarbeiten, dann die Zeile entfernen (harte Sperre) — Entscheidung im Arbeitsplan dokumentieren.
+  agent:
+    name: agent (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: agent/uv.lock
+      - run: uv sync --locked
+      - name: ruff (Lint)
+        run: uv run ruff check .
+      - name: mypy (Typprüfung)
+        run: uv run mypy
+      - name: pytest
+        run: uv run pytest
