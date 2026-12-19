@@ -30,8 +30,9 @@
 | CP | Checkpoint | Die Prüfrunde der Testagenten am Ende eines Meilensteins, Grundlage der Abnahme. |
 | PM | Product Manager | Der Agent, der einen Meilenstein plant, steuert und berichtet. |
 | DoR / DoD | Definition of Ready / Done | Checklisten: wann ein Paket baureif bzw. fertig ist. |
-| D1–D14 | Dialogregeln | Regeln für zielgeführte Gespräche (`.claude/rules/dialog.md`). |
-| S1–S4 | Sprachregeln | Zusatzregeln für gesprochene Gespräche (`.claude/rules/dialog-voice.md`, Hypothesen). |
+| D1–D14 | Dialogregeln | Regeln für zielgeführte Gespräche (Profil `dialog`, im Projekt `.claude/rules/dialog.md`). |
+| MK1–MK4 | Mehrkanal-Regeln | Ein Gesprächskern über mehrere Kanäle (Profil `dialog`, im Projekt `.claude/rules/mehrkanal.md`). |
+| S1–S6 | Sprachregeln | Zusatzregeln für gesprochene Gespräche (Profil `voice`, im Projekt `.claude/rules/dialog-voice.md`, Hypothesen mit Belegstand). |
 | T1–T12 | Testregeln | Regeln für Planen, Testen und Nachweisen (`.claude/rules/testen.md`). |
 | K1–K4 | Kommunikationsregeln | Klartext, Kürzel-Kopfzeile, Einschätzung vs. Entscheidung, erst selbst nachsehen (`.claude/rules/kommunikation.md`). |
 | KZ1, KZ2 … | Kennzahl | Gemessene Kennzahl in einer Prüfrunde (neue Projekte; laufende behalten ihre Kürzel). |

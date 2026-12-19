@@ -37,12 +37,12 @@ Only after the echo is confirmed and the challenge has been answered may you ask
 
 ## Mode B — Init from an existing document (use INSTEAD of the interview when one exists)
 If the user points to an existing concept/requirements document (file, Claude Doc, link), do NOT run
-the interview. Follow `docs/Voice-Erweiterung-Vorgehensmodell.md` §1:
+the interview. Follow `docs/Agenten-Vorgehensmodell.md` §14 (v3.10; formerly in the voice extension):
 1. Read the source document(s) completely.
 2. Draft without asking: `docs/PRD.md`, `docs/requirements.md` (REQ-IDs in T1 format),
    `features/INDEX.md` (epics + features, status "Roadmap"), `docs/Golden-Thread.md`, `docs/Meilensteine.md`.
 3. Every requirement line carries `Quelle: <document>, <section>`. Anything missing or contradictory
-   is entered as `LÜCKE:` / `WIDERSPRUCH:` — never filled with something plausible (D14).
+   is entered as `LÜCKE:` / `WIDERSPRUCH:` — never filled with something plausible.
 4. Ask ONLY about the gaps: one question per gap with your recommendation, bundled in ONE questionnaire.
 5. Then Understanding Echo + Challenge + Start Projekt exactly as below. The backend and design-system
    questions are skipped when the source document already answers them (cite where).

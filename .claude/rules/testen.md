@@ -188,7 +188,7 @@ Klartext bei Start Mx: „Von 12 Testfällen prüft die Maschine 10, du prüfst 
 |---|---|---|
 | Prompt-Struktur (Regel steht im Prompt) | Vitest-Prompt-Test | jede Prompt-Änderung |
 | Server-/Datenbanklogik | Vitest-Integrationstest (echte DB) | jede Routen-/Aktions-Änderung |
-| Verhaltens-Adhärenz des KI-Dialogs | Verhaltens-Eval (`evals/`), harte Kriterien als **pass^k** (in allen k Läufen bestanden, nie nur „mindestens einmal") | vor der abschließenden Wellen-Prüfung jeder Welle, die Prompt oder Werkzeuge berührt |
+| Verhaltens-Adhärenz des KI-Dialogs (nur mit Profil `dialog`, v3.10) | Verhaltens-Eval (`evals/`, Vorlage aus dem Profil), harte Kriterien als **pass^k** (in allen k Läufen bestanden, nie nur „mindestens einmal") | vor der abschließenden Wellen-Prüfung jeder Welle, die Prompt oder Werkzeuge berührt |
 | UI-Rauchtest | Playwright | jede UI-Änderung |
 | Zugriffsschutz / RLS | Integrationstest mit eingeschaltetem Zugriffsschutz | jede Datenänderung |
 | Regression | vollständiger Testlauf | vor jedem Push |

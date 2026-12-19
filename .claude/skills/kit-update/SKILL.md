@@ -100,6 +100,13 @@ Stop here until he answers. No kit change before approval.
 6. Commit (`docs(kit): …` / `feat(kit): …`), push, never force-push. If the push is blocked, say so in
    one line and keep the commit.
 7. Offer to carry the new kit version into the running project(s) — as a separate, announced step.
+   **Carrying profiles (v3.10):** read the `Profile:` line of the project's `CLAUDE.md`; copy the core
+   files plus the files of exactly those profiles to the targets named in each `profiles/<name>/PROFIL.md`.
+   If a file moved from the core into a profile, the project keeps it only if the profile is listed —
+   otherwise propose either the `Profile:` line or the removal, never decide silently. A project that
+   predates profiles has no such line: propose it (e.g. `Profile: dialog, voice` when it already uses
+   `dialog.md`), do not guess. Check: byte compare of every transferred file, and no profile file in a
+   project whose `Profile:` line does not list that profile.
 
 ## Step 6 — Report
 Short, K1/K2: what is in the kit now, what was rejected or deferred, the new version number, where the

@@ -16,10 +16,11 @@ profiles/                ← PROFILE: je Anwendungsart, vom Projekt eingeschalte
   dialog/                zielgeführte Gespräche (Chat-Assistent, Interview, geführte Prüfung)
     PROFIL.md            wofür, wann einschalten, welche Dateien es mitbringt
     rules/dialog.md      D1–D14
+    rules/mehrkanal.md   MK1–MK4 (nur bei ≥ 2 Kanälen)
     templates/           Dialog-Entwurf, Verhaltens-Eval
   voice/                 gesprochene Gespräche (setzt dialog voraus)
     PROFIL.md
-    rules/dialog-voice.md  S1–S4
+    rules/dialog-voice.md  S1–S6, Belegstand, Bekannte Fallen
     agents/              voice-agent-dev, voice-tester
     docs/                Voice-Erweiterung-Vorgehensmodell
   <weitere>/             z. B. rag, pipeline — erst anlegen, wenn ≥ 2 Erkenntnisse sie brauchen
@@ -58,7 +59,7 @@ sie direkt in den Kern — das ist eine Korrektur, keine neue Lehre.
 | Glossar Epic › Feature › Paket, Arbeitsplan mit Abhängigkeiten | Kern | jede Anwendung wird so geplant |
 | „Der Mensch bedient kein Terminal; Agenten committen selbst" | Kern | Arbeitsweise mit dem Auftraggeber |
 | D1–D14 (Zustand / Politik / Sprache) | Profil `dialog` | gilt nur für zielgeführte Gespräche |
-| S1–S4 (nie Stille, Uhrzeiten normalisiert der Server) | Profil `voice` | nur gesprochen |
+| S1–S6 (nie Stille, Uhrzeiten normalisiert der Server, Hören vor Sprechen) | Profil `voice` | nur gesprochen |
 | „Live-Tests laufen über CI, weil der Arbeitsbereich die Dienste nicht erreicht" | Kern (allgemein formuliert) | gilt für jede Anwendung mit externen Diensten |
 | „LiveKit-CLI braucht LIVEKIT_LEGACY_AUTH=1" | Profil `voice` (Runbook-Hinweis) oder Projekt | werkzeugspezifisch |
 | BUG-61 mit 217 von 222 Knoten | bleibt als Beleg zitiert, Regelwortlaut allgemein | Beleg ≠ Regel |

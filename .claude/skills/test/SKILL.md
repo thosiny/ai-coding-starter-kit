@@ -16,9 +16,9 @@ the human only names what should be checked.
 |---|---|---|
 | Web feature, exploratory check against criteria | `/qa-explore` (Stufe A) | `qa-explorer` / sonnet |
 | Permanent regression tests, security audit | `/qa` (Stufe B) | `qa-engineer` / opus |
-| Voice: scripted text dialogs (V1) | voice tests per `docs/Voice-Erweiterung-Vorgehensmodell.md` §3 | `voice-tester` / sonnet (scripted runs may use haiku, escalate once on failure) |
-| Voice: simulated callers, noise, interruptions (V2) | same | `voice-tester` / sonnet |
-| Language-quality judgement (LLM-as-judge) | Verhaltens-Eval template | opus, calibrated on human ratings |
+| Voice — **Text-Test** (scripted text dialogs) — only with profile `voice` (v3.10) | voice tests per `docs/Voice-Erweiterung-Vorgehensmodell.md` §3 (installed by the profile) | `voice-tester` / sonnet (scripted runs may use haiku, escalate once on failure) |
+| Voice — **Anrufer-Test** (simulated callers, noise, interruptions) — only with profile `voice` | same | `voice-tester` / sonnet |
+| Behavioural eval / language-quality judgement (LLM-as-judge) — only with profile `dialog` | `docs/templates/Verhaltens-Eval-Template.md` (installed by the profile) | opus, calibrated on human ratings |
 | Checkpoint of a milestone (CP0…) | run every check listed for that checkpoint in `docs/Meilensteine.md` | as above |
 | Measured report for Abnahme Mx ("mit Go/Stopp-Messung") / POC-Gate | measured report per criterion and language: target · measured · n · cost (T11) · open defects · recommendation Go / Go with conditions / No-Go | main session |
 | Silent failures in the wave's code (swallowed errors, hiding fallbacks, D14) | before every quality audit | `silent-failure-hunter` / sonnet |

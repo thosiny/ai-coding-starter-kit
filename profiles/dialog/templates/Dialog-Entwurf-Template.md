@@ -5,7 +5,8 @@
 > jeweils mit einem Vorschlag, den der Mensch bestätigt oder korrigiert.
 > **Ablage:** `docs/dialog/PROJ-<n>-dialog-entwurf.md` (v3.9, B7 — ein Ordner für alle Entwürfe).
 > **Grundlage:** `.claude/rules/dialog.md` (D1–D14) und, für gesprochene Gespräche, zusätzlich
-> `.claude/rules/dialog-voice.md` (S1–S4). Die Regelnummern in Klammern sagen, warum ein Feld existiert.
+> `.claude/rules/dialog-voice.md` (S1–S6, Profil `voice`); bei mehreren Kanälen `.claude/rules/mehrkanal.md`
+> (MK1–MK4). Vorlage aus dem Profil `dialog` (v3.10). Die Regelnummern in Klammern sagen, warum ein Feld existiert.
 >
 > **Ohne ausgefüllten Entwurf ist ein Gespräch nicht baureif.** Die Felder sind genau die Fragen,
 > die in einem realen Projekt sieben Fehler erzeugt haben, weil sie erst im Test gestellt wurden.
@@ -139,13 +140,18 @@ Reihenfolge — nie als Verbot.**
 
 ## 5a. Besonderheiten der Form
 
-- **Nur Sprache (S1–S4, `dialog-voice.md`):** je Schritt das Latenzbudget des Werkzeugs (S1) und welche
+- **Nur Sprache (S1–S6, `dialog-voice.md`):** je Schritt das Latenzbudget des Werkzeugs (S1) und welche
   Angaben der Server normalisiert (S3: Uhrzeiten, Zahlen, Daten). Was gilt bei Unterbrechung als gesagt (S2)?
-  Wo wird die Gesprächssprache als Zustand gespeichert (S4)?
+  Wo wird die Gesprächssprache als Zustand gespeichert (S4)? Welche Server-Rückfrage greift, wenn eine
+  Angabe falsch gehört wurde — zweite Lesart, Buchstabieren, Verneinung erkannt (S5)? Welche Klang-Eigenschaft
+  bearbeitet der Server nach, statt sie vom Modell zu erbitten (S6)?
 - **Nur Text:** was sich gegenüber der Sprachform unterscheidet (z. B. Vorleseform einer Telefonnummer
   ist im Chat falsch).
-- **Mehrere Kanäle über einen Kern:** Welche Daten (Texte, Wortlisten, Werkzeuge) teilen sich die Kanäle,
-  und welcher Test zeigt, dass eine Änderung für Kanal A Kanal B nicht verändert hat?
+- **Mehrere Kanäle über einen Kern (MK1–MK4, `mehrkanal.md`):** Vertragsversion je Kanal (MK1); Ausgabeform
+  je Kanal für Zahlen, Uhrzeiten, Namen, Listen (MK2); in welchem Kanal wird eine neue Eigenschaft zuerst
+  definiert und getestet (MK3)? Welche Daten teilen sich die Kanäle — Texte, Werkzeuge **und** Wortlisten,
+  Tabellen, Konfiguration — und welcher Schnappschuss-Test je Kanal zeigt byte-gleich, dass eine Änderung
+  für Kanal A Kanal B nicht verändert hat (MK4)?
 
 ---
 

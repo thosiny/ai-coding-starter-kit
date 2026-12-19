@@ -81,7 +81,7 @@
 ### Phase 1 — Der Agent allein (kein Eingriff nötig)
 
 1. **Projektgerüst erzeugen:** Next.js + TypeScript + Tailwind anlegen, shadcn/ui initialisieren — der Agent führt die Befehle selbst aus (Werkzeugversionen fest, keine `@latest`-Aufrufe in Skripten).
-2. **Kit installieren:** `.claude/` (Rules, Skills, Agents), `CLAUDE.md` aus der Vorlage (§4), `docs/`- und `features/`-Struktur mit Platzhaltern anlegen.
+2. **Kit installieren:** `.claude/` (Rules, Skills, Agents), dazu die Dateien der gewählten Profile (`profiles/<name>/`, v3.10), `CLAUDE.md` aus der Vorlage (§4), `docs/`- und `features/`-Struktur mit Platzhaltern anlegen.
 3. **Fundament-Code schreiben:**
    - Supabase-Clients (`getSupabaseServer()` user-scoped, `getSupabaseService()` nur server-seitig, `import 'server-only'`).
    - Migration `001_foundation.sql`: Profil-Tabelle, Rollen, **RLS-Policies von Anfang an** („jeder sieht nur Eigenes", Admin-Ausnahmen explizit).
@@ -125,6 +125,7 @@ Alles andere — `npm install`, Migration `001_foundation.sql` über den Datenba
 - **Ein File pro Fix + Checkpoint-Commits.**
 - **Definition of done:** typecheck + Test + Build + Browser + RLS an.
 - **Test-Regeln:** Routen-Änderung → Vitest-Test; phasenkritische Flows → Playwright; nie Tests löschen/skippen.
+- **Profile-Zeile (v3.10):** `Profile: <keine | dialog | dialog, voice>` — einzige Quelle dafür, welche Profile aus `profiles/` im Projekt aktiv sind; `/scaffold` kopiert genau deren Dateien (Liste je `profiles/<name>/PROFIL.md`).
 - **Orchestrierungs-Block:** `MAX_PARALLEL_BUILDERS: 3` (PM schlägt bei Start Mx die Obergrenze vor) + Verweis auf die Blaupause (Wellen, Paket-Format §3.2, Reißleinen).
 - **Autonomie-Modus:** je Meilenstein Start Mx und Abnahme Mx; Entscheidungspaket und Befugnis (Vorgehensmodell §8); Git-Hoheit bei den Agenten; wofür der Agent nicht fragen muss, wann er stoppen muss.
 - **Modell-Leitlinie:** Qualität vor Sparsamkeit — Opus/Fable für Gekoppeltes/Diagnose/Architektur, Sonnet für Isoliertes + Stufe A, Haiku nur Fließband.

@@ -250,6 +250,55 @@ Je Abnahme Mx steht im Meilenstein-Dokument die Zeile **„Muss vorher erledigt 
 
 **Was:** Agenten committen und pushen selbst — angekündigt, nie mit `--force`. Den Merge auf `main` bzw. einen Release-Zweig verantwortet der Product Manager (ausgeführt vom Integrator). Migrationen wendet der Agent über den Datenbank-Zugang an; eine Migration in Produktion ist eine Einwegtür (§8). Du tippst nie Befehle ab. Regeln für mehrere Stränge auf einem Repo: `.claude/rules/general.md`.
 
+## 14. Init aus Bestandsdokument (v3.10, aus der Voice-Erweiterung in den Kern gehoben)
+
+**Was:** Liegen die Anforderungen schon in einem Dokument vor (Konzept, Leitfaden, Pflichtenheft),
+führt `/init` **kein** Interview. Ablauf:
+
+1. **Lesen:** Der Agent liest das/die Quelldokument(e) vollständig.
+2. **Entwürfe erzeugen**, ohne Rückfrage:
+   - `docs/PRD.md` (Vision, Zielgruppe, Epics, Roadmap, Erfolgskriterien, Constraints, Non-Goals),
+   - `docs/requirements.md` mit `REQ-<Bereich>-<Nr>` je Anforderung (T1-Format),
+   - `features/INDEX.md` (Epics-Tabelle + Features, Status „Roadmap"),
+   - `docs/Golden-Thread.md`, `docs/Meilensteine.md` (§12, Vorlage `docs/templates/Meilensteine-Template.md`).
+3. **Herkunft je Zeile** (keine Lücke still füllen): Jede Anforderung trägt `Quelle: <Dokument>, <Abschnitt>`.
+   Was im Quelldokument fehlt oder sich widerspricht, wird **nicht** aufgefüllt, sondern als
+   `LÜCKE:` bzw. `WIDERSPRUCH:` eingetragen.
+4. **Nur die Lücken fragen:** eine Frage je Lücke, mit Empfehlung (Grill-Me), gebündelt in **einem**
+   Fragebogen statt einzeln.
+5. **Echo + Challenge + Start Projekt** wie gewohnt (§4).
+
+**Warum:** Das Interview von `/init` fragt ab, was schon geschrieben steht — genau die nicht
+wertstiftende Arbeit, die das System abschaffen soll. Die Herkunftszeile verhindert, dass der Agent
+„plausible" Anforderungen erfindet, die niemand bestellt hat.
+
+**Ergebnis:** Vom Konzept zu Start Projekt in einem Durchgang; dein Input = Lückenfragen + Freigabe.
+
+**Prüfsatz:** Jede Zeile in `docs/requirements.md` trägt eine `Quelle:`-Angabe oder ist als `LÜCKE:` / `WIDERSPRUCH:` markiert.
+
+## 15. Abnahme Mx mit Go/Stopp-Messung und Phasen-Gate (v3.10, aus der Voice-Erweiterung in den Kern gehoben)
+
+**Was:** Für Vorhaben, die etwas **beweisen** sollen (POC, Spike, Pilot), ist die Abnahme eines
+Validierungs-Meilensteins eine **Abnahme Mx mit Go/Stopp-Messung**; am Ende der Phase steht das
+**POC-Gate** (früher „Tor V" bzw. „Gate V0 … V-POC"). Das Release-Gate bleibt für Releases.
+
+**Was der Orchestrator vorlegt:**
+1. **Messbericht** je Erfolgskriterium: Ziel · gemessen · Anzahl Fälle · je Variante (z. B. Sprache, Kanal, Modell).
+2. **Kosten Soll-Ist** (T11) und **offene Befunde**.
+3. **Echo + Challenge** (§4), inkl. der Frage: „Was würde das Ergebnis kippen?"
+4. **Empfehlung:** **Go** · **Go mit Auflagen** (welche, bis wann) · **No-Go** mit Ausweichpfad
+   (z. B. anderes Modell, anderer Anbieter, Scope kleiner).
+
+**Regel:** Ein Kriterium ohne Messung gilt als **nicht erfüllt**, nicht als „vermutlich ok".
+Zielwerte werden vor der Messung festgelegt und danach nicht verschoben (T11-Logik).
+
+**Warum:** Ein POC endet nicht mit einer Abnahme, sondern mit einer Entscheidung, ob weiter
+investiert wird. Ohne festes Gate wird diese Entscheidung aus dem Bauch getroffen.
+
+**Ergebnis:** Jeder Meilenstein endet mit einer gemessenen, dokumentierten Entscheidung von dir.
+
+**Prüfsatz:** Der Messbericht hat je Erfolgskriterium eine Zeile mit Ziel, Messwert und Fallzahl; ein Kriterium ohne Messwert steht als „nicht erfüllt" da.
+
 ---
 
 ## Die Kernaussagen auf einen Blick

@@ -19,8 +19,10 @@ integration, pre-check + audit, wave acceptance, retro). The human never chooses
 |---|---|---|
 | UI, pages, components (`web/src/app`, `components`) | `frontend-dev` | opus |
 | API routes, MCP tools, policy layer, DB, RLS, migrations | `backend-dev` | opus |
-| Python voice agent (`agent/`), LiveKit, model connection, telephony, latency | `voice-agent-dev` | opus |
+| Python voice agent (`agent/`), LiveKit, model connection, telephony, latency — **only with profile `voice`** (v3.10; the agent file comes with the profile) | `voice-agent-dev` | opus |
 | Merging a wave | `integrator` | opus |
+
+Read the line `Profile: …` in the project's `CLAUDE.md` first: a builder that belongs to a profile not listed there does not exist in this project — route to `backend-dev` or stop and propose switching the profile on (decision of the human).
 
 A package that needs a decision the spec does not make → back to `/architecture` (spike), never guess.
 

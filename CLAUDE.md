@@ -50,6 +50,11 @@ Use `/refine PROJ-X` at any point to revisit and improve an existing feature spe
 
 **Parallel mode:** When multiple independent packages are ready, `/orchestrate` decomposes, dispatches builders into git worktrees, integrates and tests in waves — full model in `docs/Agenten-System-Blaupause.md` and `docs/Agenten-Vorgehensmodell.md` (human gates: Start Projekt, Design-Gate, Start Mx, Abnahme Mx, POC-/Phasen-Gate, Release-Gate). New projects bootstrap via `/scaffold` (see `docs/Projekt-Blueprint-Techstack.md`).
 
+## Profile (v3.10)
+Profile: (keine — im Kit selbst; Projekte tragen hier ihre Profile ein)
+
+The core (`.claude/`, `docs/`) holds what every AI application needs; rules, agents and templates for one *kind* of application live in `profiles/<name>/` (`dialog` = goal-driven conversations, `voice` = spoken, requires `dialog`) and are inactive in the kit itself. A project switches a profile on with the line `Profile: dialog, voice` in its `CLAUDE.md` — that line is the only source — and `/scaffold` (or `/kit-update` when carrying a new kit version into a project) copies the profile's files into the project's `.claude/rules/`, `.claude/agents/`, `docs/templates/` and `docs/`, as listed in each `profiles/<name>/PROFIL.md`. Core skills and agents (e.g. `/build`, `/test`, the quality auditor) read that line and use profile-only builders, tests and audit categories only when the profile is listed.
+
 **Templates** (`docs/templates/`): decision package (`Entscheidungsvorlage-Template.md`), budget and services (`Budget-und-Dienste-Template.md`), architecture decision record (`ADR-Template.md`), research brief, test cases, findings, cost compendium and more — `/scaffold` copies all of them into a new project, together with `docs/Kuerzel-Legende.md`.
 
 ## How we work (v3.9)

@@ -20,7 +20,8 @@ You execute `docs/Projekt-Blueprint-Techstack.md` — read it first, it is the a
 
 ### Phase 1 — you alone
 1. Create the app: `create-next-app` (TypeScript, Tailwind, App Router) + shadcn/ui init + dependency installs (supabase-js, resend, @anthropic-ai/sdk, zod, vitest, playwright). Pin tool/CLI versions you rely on in `package.json` / lockfile (B16).
-2. **Copy the complete kit (v3.9, B6)** — from the kit repo, unchanged:
+2. **Choose profiles (v3.10).** Read `profiles/*/PROFIL.md` in the kit and decide from the project idea which apply: a goal-driven conversation → `dialog`; spoken (phone, voice widget) → `dialog, voice` (`voice` always brings `dialog`). Put the choice with a one-line reason into the Start-Projekt decision package — do not ask separately. Write it as the line `Profile: …` into the project's `CLAUDE.md` (`Profile: keine` if none).
+3. **Copy the complete kit (v3.9, B6)** — from the kit repo, unchanged:
    - `.claude/rules/`, `.claude/skills/` (full set incl. `product-manager`, `orchestrate`, `research`, `handover`, `kit-update`), `.claude/agents/` (incl. `researcher`, `synthesis-moderator`, `quality-auditor`, `silent-failure-hunter`, `integrator`)
    - `.claude/hooks/` (all hook scripts + their `tests/`) **and** the hook entries in `.claude/settings.json` (merge, do not overwrite existing permissions)
    - `scripts/kit-checks/` (incl. `nachweis_vorpruefung.py`)
@@ -29,11 +30,12 @@ You execute `docs/Projekt-Blueprint-Techstack.md` — read it first, it is the a
    - `docs/Agenten-System-Blaupause.md`, `docs/Agenten-Vorgehensmodell.md`, `docs/Glossar.md`, `docs/Tokenschonendes-Agentenmodell.md`, this Blueprint
    - `CLAUDE.md` from the template in Blueprint §4; propose `MAX_PARALLEL_BUILDERS` with a one-line reason (default 3) as part of the Start-Projekt decisions, do not ask separately.
    - `docs/` + `features/INDEX.md` placeholders.
-3. Write foundation code: Supabase clients (user-scoped + service-role with `import 'server-only'`), `supabase/migrations/001_foundation.sql` (profiles, roles, RLS policies ON from the start), auth skeleton + middleware, `src/lib/llm/tools.ts` with one example tool (JSON schema + Zod), one Resend send function with example template.
-4. Set up the test net: vitest + playwright configs, package.json scripts (`typecheck`, `test`, `test:e2e`, `lint`, `build`), one passing example test each, and the testnet-protection rule in `.claude/rules/` (test scripts and tests/ must never be silently removed).
-5. **CI with lint (v3.9, C5):** copy the kit's CI workflow from `.github/workflows/` of the kit repo (it contains typecheck, **lint**, tests, build). Lint runs as its own CI step on every push — a lint config that exists but never runs is not a guardrail.
-6. Write `.env.local.example` exactly per Blueprint §5, with a where-to-find comment per key.
-7. Self-check: `npm run typecheck`, `npm run lint`, `npm test` — all exit 0. Commit (`chore: scaffold from kit v<x>`), push.
+   - **Profile files (v3.10):** for every profile in the `Profile:` line, copy each file to the target listed in its `PROFIL.md` table (`rules/*` → `.claude/rules/`, `agents/*` → `.claude/agents/`, `templates/*` → `docs/templates/`, `docs/*` → `docs/`). Never copy `profiles/` itself into the project and never copy files of a profile that is not listed. Profile `voice` additionally: `agent/` (Python, uv, pytest) and `evals/voice/` per `docs/Voice-Erweiterung-Vorgehensmodell.md` §2, plus its env lines.
+4. Write foundation code: Supabase clients (user-scoped + service-role with `import 'server-only'`), `supabase/migrations/001_foundation.sql` (profiles, roles, RLS policies ON from the start), auth skeleton + middleware, `src/lib/llm/tools.ts` with one example tool (JSON schema + Zod), one Resend send function with example template.
+5. Set up the test net: vitest + playwright configs, package.json scripts (`typecheck`, `test`, `test:e2e`, `lint`, `build`), one passing example test each, and the testnet-protection rule in `.claude/rules/` (test scripts and tests/ must never be silently removed).
+6. **CI with lint (v3.9, C5):** copy the kit's CI workflow from `.github/workflows/` of the kit repo (it contains typecheck, **lint**, tests, build). Lint runs as its own CI step on every push — a lint config that exists but never runs is not a guardrail.
+7. Write `.env.local.example` exactly per Blueprint §5, with a where-to-find comment per key.
+8. Self-check: `npm run typecheck`, `npm run lint`, `npm test` — all exit 0. Commit (`chore: scaffold from kit v<x>`), push.
 
 ### Phase 2 — the human (only what needs him)
 1. **Accounts and keys:** create the service accounts in his name (Supabase, Vercel, Resend, Anthropic — exact click paths; where a connector can create the project, do that yourself), enter ALL keys into `.env.local` and the hosting env vars. Bundle everything into ONE numbered Setup-Block with "Das solltest du sehen:" per step; record each item in `docs/Mensch-Aufgaben.md`.
@@ -44,13 +46,14 @@ You execute `docs/Projekt-Blueprint-Techstack.md` — read it first, it is the a
 2. **The decisive RLS test:** create a record as test user A **with RLS on**; verify test user B cannot read it. Foundation is accepted only when this passes.
 3. Test net trial run: typecheck, lint, `npm test`, `npm run test:e2e` — locally or in CI, report the CI run number.
 4. **Completeness check (v3.9, B6) — mandatory, ends the skill.** Compare the project against this list and print the result as a table `Pfad | vorhanden ✓/✗`; any ✗ is fixed before the handoff:
-   - `.claude/rules/*`, `.claude/skills/*/SKILL.md`, `.claude/agents/*.md` — same file names as in the kit
+   - `.claude/rules/*`, `.claude/skills/*/SKILL.md`, `.claude/agents/*.md` — same file names as in the kit core, plus exactly the files of the listed profiles
    - `.claude/hooks/*.py` + `.claude/hooks/tests/` + hook entries in `.claude/settings.json` (PreToolUse and Stop)
    - `scripts/kit-checks/nachweis_vorpruefung.py`
    - every file of the kit's `docs/templates/` (compare the directory listings, not memory)
+   - for each profile in `Profile:` every file of its `PROFIL.md` table at its target (byte compare); for profiles **not** listed: none of their files present
    - `docs/Kuerzel-Legende.md`, `docs/Mensch-Aufgaben.md`, `docs/Budget-und-Dienste.md`, `docs/Freigaben-Konfig.md`
    - CI workflow with a lint step; `package.json` scripts `typecheck`, `lint`, `test`, `test:e2e`, `build`
-   - `.env.local.example`, `CLAUDE.md` with `MAX_PARALLEL_BUILDERS`
+   - `.env.local.example`, `CLAUDE.md` with `MAX_PARALLEL_BUILDERS` and the `Profile:` line
    Prüfsatz: the table has no ✗ and was produced from a directory comparison (`diff <(ls kit/…) <(ls project/…)`), not from this list alone.
 5. Commit and push the verified state.
 

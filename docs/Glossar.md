@@ -46,13 +46,13 @@ Wellen beschreiben, was gleichzeitig passiert.**
 | **Auftraggeber** (du) | Anforderungen festlegen, an Gates entscheiden, nur-du-Aufgaben (Konten, Zahlung, Schlüssel) | – |
 | **Product Manager** | Verantwortlich für eine ganze Phase: Arbeitsplan, Team, Reihenfolge, Fortschritt, Soll-Ist-Bericht | stärkstes verfügbares |
 | **Orchestrator** | Führt im Auftrag des Product Managers eine einzelne Welle aus | wie Product Manager |
-| **Builder** (`frontend-dev`, `backend-dev`, `voice-agent-dev`) | Baut ein Paket: Oberfläche / Server und Datenbank / Sprach-Agent | Opus |
+| **Builder** (`frontend-dev`, `backend-dev`; mit Profil `voice` zusätzlich `voice-agent-dev`) | Baut ein Paket: Oberfläche / Server und Datenbank / Sprach-Agent | Opus |
 | **integrator** | Führt die Pakete einer Welle zusammen und prüft die Nahtstellen | Opus |
 | **researcher** | Sucht Fakten, dokumentiert Schnittstellen | Opus |
 | **Architekt** (`/architecture`) | Leitet technische Entscheidungen her | Opus |
 | **qa-explorer** | Testet ein Paket explorativ gegen seine Abnahmekriterien (Stufe A) | Sonnet |
 | **qa-engineer** | Schreibt dauerhafte automatische Tests (Stufe B) | Opus |
-| **voice-tester** | Führt Sprachtests V1/V2 aus | Sonnet |
+| **voice-tester** (nur mit Profil `voice`) | Führt Text-Test und Anrufer-Test aus | Sonnet |
 | **quality-auditor** | Prüft unabhängig gegen alle Regeln; ein Fehlschlag sperrt das Gate | Fable |
 
 ## 4 Entscheidungspunkte
@@ -113,7 +113,8 @@ Wellen beschreiben, was gleichzeitig passiert.**
 |---|---|
 | **Stufe A** | Schneller Test eines Pakets direkt nach dem Bau, gegen seine Abnahmekriterien |
 | **Stufe B** | Dauerhafte automatische Tests, die bei jeder Änderung erneut laufen |
-| **V1 / V2 / V3** | Sprachtests: als Text / mit simulierten Anrufern / mit echten Menschen |
+| **Text-Test / Anrufer-Test / Echter Anruf** | Sprachtests (nur mit Profil `voice`): als Text / mit simulierten Anrufern / mit echten Menschen — früher V1/V2/V3; Einzelheiten im Profil (`docs/Voice-Erweiterung-Vorgehensmodell.md` §3) |
+| **Profil** | Zuschaltbares Regelpaket für eine Art von Anwendung (`dialog`, `voice`); aktiv ist, was in der `CLAUDE.md` unter `Profile:` steht |
 | **M / H** | Testfall prüft die Maschine / ein Mensch |
 | **Teststufe schlank / standard / voll** | Wie viel du selbst prüfst (0 / ca. 10–20 Min / ca. 30–60 Min) |
 | **Messung** | Ergebnis ist eine Zahl (Antwortzeit, Kosten), kein bestanden/gefallen |

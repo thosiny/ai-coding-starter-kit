@@ -1,17 +1,19 @@
-## Dialogregeln Sprache S1–S4 und Übertragung D1–D14 (v0.1 — Hypothesen, noch nicht bewiesen)
+## Dialogregeln Sprache S1–S6 und Übertragung D1–D14 (v0.2 — Hypothesen, Belegstand 19.12.2026)
 
+> **Profil `voice`** (setzt Profil `dialog` voraus). Im Projekt installiert unter `.claude/rules/dialog-voice.md`.
 > **Ergänzung zu `.claude/rules/dialog.md` (D1–D14) — ersetzt nichts.** Gilt zusätzlich für jedes
 > zielgeführte Gespräch, das **gesprochen** geführt wird: Telefon-Agent, Sprach-Widget im Browser,
 > WhatsApp-Anruf. Für Text-Dialoge gilt weiterhin nur `dialog.md`.
 >
 > **Status: unbewiesen.** D1–D14 sind in einem **Text-Chat** mit Claude belegt (Projekt bpa-agent,
 > Juli/August 2026). Für **Sprache** (Speech-to-Speech, z. B. Gemini 3.8 Live über LiveKit) ist
-> **keine** dieser Regeln und **keine** der neuen Regeln S1–S4 belegt. Alles in dieser Datei ist eine
+> zunächst **keine** dieser Regeln und **keine** der neuen Regeln S1–S6 belegt. Alles in dieser Datei ist eine
 > Hypothese, bis der Voice-Agent-POC sie bestätigt oder widerlegt. Jede Regel trägt deshalb einen
 > **Prüfweg** — eine Regel ohne Messkriterium darf nicht als „bewiesen" geführt werden (D13).
 >
-> Erstellt 10.12.2026. Nach dem POC: belegte Regeln mit Beleg versehen und Status auf
-> „verbindlich" setzen, widerlegte streichen. Versionsnummer dann auf v1.0.
+> Erstellt 10.12.2026. v0.2 (19.12.2026, v3.10): erste Belege aus einem realen Sprach-POC nachgetragen
+> (Abschnitt „Belegstand"), neue Hypothesen S5 und S6, Abschnitt „Bekannte Fallen". Nach dem POC-Gate:
+> belegte Regeln auf „verbindlich" setzen, widerlegte streichen. Versionsnummer dann auf v1.0.
 
 ---
 
@@ -79,12 +81,84 @@ nicht in jedem Zug neu geraten. Zusammenfassungen an die Firma gehen in der Spra
 unabhängig von der Gesprächssprache. **Prüfweg:** Kriterium „Sprachverhalten ≥ 95 %" der
 POC-Testmatrix, inklusive Wechsel Spanisch ↔ Katalanisch.
 
+### S5 — Hören vor Sprechen (v3.10, B32, F9)
+
+Die meisten Restfehler eines Sprach-Agenten sind **Hörfehler**, keine Handlungsfehler: falsch gehörte
+Uhrzeiten („halb fünf" als 17:30), Namen unter Lärm, eine Verneinung, die in der Mitschrift zum „Ja"
+wird. Darum gilt — **vor** dem Ausbau auf weitere Sprachen oder Kanäle:
+
+1. **Ersterkennung und Korrekturfähigkeit getrennt messen.** Zwei Kennzahlen statt einer: „beim ersten
+   Mal richtig verstanden" und „nach Korrektur des Anrufers richtig". Eine einzige Kennzahl pendelt je
+   nachdem, ob der Testanrufer korrigiert, und sagt dann nichts.
+2. **Rückfragen baut der Server, nicht der Prompt:** zweite Lesart anbieten, wenn eine Angabe mehrdeutig
+   ist („halb fünf — also 16:30?"); nach der zweiten Verneinung desselben Werts ums **Buchstabieren**
+   bitten und den buchstabierten Wert im Server zusammensetzen (S3); eine **Verneinung** in der
+   Antwort auf eine Rücklesung erkennt der Server und bucht dann nicht (D2, S2).
+3. **Rauschfilter und andere Eingangs-Einstellungen per Messversuch mit Gegenprobe** entscheiden
+   (gleiche Anrufe mit und ohne Filter), nicht mit einer weiteren vollen Prüfrunde ins Blaue.
+4. **Grenze der Spracherkennung ist eine eigene Befundklasse** (F9): Entscheidet der Server auf einer
+   falschen Mitschrift richtig, ist das kein Fehler des Agenten und keiner des Testaufbaus. Die Analyse
+   jedes gefallenen Anrufs ordnet ihn genau einer Klasse zu: **Agent · Testaufbau · Grenze Spracherkennung**.
+
+*Annahme dahinter:* Jede neue Sprache multipliziert die Hörfehler; erst wenn die Korrekturwege tragen,
+lohnt der Ausbau. **Prüfweg:** Je Prüfrunde beide Kennzahlen aus Punkt 1 getrennt ausweisen; je
+Rückfrage-Weg aus Punkt 2 ein Testfall im Anrufer-Test mit absichtlich falsch gehörtem Wert;
+Messversuch aus Punkt 3 mit Gegenprobe dokumentiert; jeder gefallene Anruf trägt eine der drei Klassen.
+
+### S6 — Was das Modell nicht zuverlässig liefert, bearbeitet der Server nach; Klang wird gehört, nicht beschrieben (v3.10, F8)
+
+D13 gilt auch für Ton und Klang: Eine Eigenschaft, die das Modell trotz Anweisung nicht zuverlässig
+liefert (Sprechtempo, Lautstärke, Pausen), wird **deterministisch nachbearbeitet** — z. B. eine
+Zeitdehnung je Ansage, gespeichert als Faktor, angewendet vor der Prüfung — statt die Anweisung zu
+verschärfen. **Klangentscheidungen** (Stimme, Tempo, Tonfall) legt der Agent dem Menschen als
+**Hörvarianten A/B/C/D** vor, nicht als Schleife „etwas schneller bitte".
+*Beleg:* Die Anweisung „zügig" änderte die gemessenen Silben je Sekunde nicht; drei Hörproben-Runden
+mit geänderten Anweisungen blieben ohne Entscheidung, eine Runde mit vier Hörvarianten entschied sie.
+**Prüfweg:** Die nachbearbeitete Größe wird gemessen (z. B. Silben/s je Ansage) und liegt im Zielband;
+jede Klangentscheidung im Entscheidungslog verweist auf die gewählte Hörvariante.
+
+---
+
+### Belegstand (v0.2, 19.12.2026 — aus einem realen Sprach-POC, v3.10, B33)
+
+Eine Belegzeile macht eine Regel **nicht** verbindlich — das entscheidet erst das POC-Gate (v1.0).
+Sie zeigt, wo die Hypothese schon geprüft wurde und mit welchem Ergebnis.
+
+| Regel | Stand | Beleg |
+|---|---|---|
+| **S3** Server normalisiert Uhrzeiten | **belegt** | Das Modell rechnete „halb fünf" selbst in 17:30 um und übergab die Uhrzeit fertig; seit der Server Tag und Uhrzeit aus der Mitschrift liest, ist der Fehler geschlossen. Lehre: S3 gehört von Anfang an in den Werkzeug-Eingang, nicht in den Prompt (Abschlussbericht M1, Delta 1). |
+| **D5** positive Fassung vs. Verbots-Teil | **teilweise geprüft** | A/B-Versuch 9 Szenarien × 5 Durchläufe: beide Fassungen 45/45, Verbots-Fassung 6 % teurer und langsamer. **Grenze:** Deckeneffekt (beide 100 %) und Näherungsmodell im Text-Test statt Live-Modell — ein Vorteil einer Fassung in schweren Gesprächen ist nicht ausgeschlossen. Positive Fassung bleibt Betriebsfassung. |
+| **D8** letzter Ausweg ohne Modell | **belegt** | Verabschiedet sich der Anrufer und legt das Modell nicht auf, beendet der Server das Gespräch nach 2 s selbst; Gegenfall: bei offenem Rückruf hält eine Server-Sperre das Gespräch offen (D9 in beide Richtungen geprüft). |
+| **S1** nie Stille über 2 s | **nur das Messverfahren belegt — Ziel weiter verfehlt** | Die Stille-Messung stimmt erst, seit der Beginn der Stille rückdatiert und gleiche Größen verglichen werden (Abweichung Protokoll/Kontrolle vorher bis 6 s). Das Ziel „kein Fall über 2 s" wurde in **jeder** Prüfrunde verfehlt (letzte Runde 3 Fälle, Nachprüfung 2). S1 bleibt Hinweis, kein Abnahme-Blocker. |
+| **S5** Hören vor Sprechen | Hypothese, Indizien | In einer Prüfrunde waren alle 6 Fehler bei „Angaben richtig erfasst" falsch gehörte Uhrzeiten oder Namen; 8 von 9 gefallenen Anrufen lagen unter Lärm oder Unterbrechung. Ein Rauschfilter-Messversuch hob die bestandenen Lärm-Anrufe von 5/16 auf 10/16. |
+
+---
+
+### Bekannte Fallen (Werkzeug-Hinweise, keine Regeln — v3.10, B37)
+
+Stand Dezember 2026, Stack LiveKit Agents + Gemini Live. Vor jedem Einsatz gegen die aktuelle
+Werkzeugversion prüfen; eine Falle, die nicht mehr auftritt, wird gestrichen, nicht stehen gelassen.
+
+| Falle | Woran man sie erkennt | Was hilft |
+|---|---|---|
+| **CLI-Anmeldeschalter** | Nach einem Versionswechsel der LiveKit-Befehlszeile bricht das Bereitstellen ab | Den von der neuen Version verlangten Anmeldeschalter im CI-Lauf setzen; Werkzeugversion festschreiben (B16). Prüfschritte („gibt es den Agenten schon?") brechen bei Fehler ab statt ihn zu verschlucken. |
+| **Agent-Adresse ohne `wss://`** | Gehosteter Agent startet nicht, eigene Prüfung lehnt die Adresse ab | Alle Adress-Schemata zulassen, die das SDK selbst akzeptiert — eine engere eigene Prüfung ist eine Annahme, keine Sicherheit. |
+| **„Inference region restriction"** | Im EU-Projekt sind nur EU-verfügbare Modelle erreichbar | Im Dashboard ablesen und im Entscheidungslog festhalten; antwortet der EU-Weg im Live-Test, ist der Datenstandort empirisch belegt. |
+| **Kaltstart im Gratis-/Build-Tarif** | Begrüßung nach ~15 s statt ~2,5 s nach Leerlauf | Kaltstart getrennt messen und melden; Kriterium „Begrüßung in 3 s" nur auf warmem Agenten werten oder Tarif mit Mindestinstanz. |
+| **Rauschfilter (z. B. Krisp)** | Kurze Äußerungen unter Dauerrauschen bleiben ohne Reaktion | Per Messversuch mit Gegenprobe einschalten (S5 Punkt 3). |
+| **Kein Textmodus mit Werkzeugen im Live-Modell** | Der Text-Test kann das Live-Modell nicht nutzen | Text-Test mit einem Näherungsmodell derselben Familie, Ergebnisse als „Näherungswert" kennzeichnen (D14). |
+| **Stille-Messung über Kontinente** | Kontrollmessung des Testanrufers weicht von der Agenten-Messung ab | Rückdatierte Agenten-Messung zählt; Übertragungsweg des Test-Läufers (z. B. Runner in den USA ↔ Agent in der EU) als Rest-Abweichung ausweisen. |
+| **Kontingent des Anrufer-Modells** | Prüfrunde bricht mitten in der Matrix ab | Kontingent vor der Runde prüfen und im Budget führen; Teilläufe im Bericht kennzeichnen. |
+
 ---
 
 ### Durchsetzung (vorläufig)
 
 - Ein Sprach-Gespräch braucht zusätzlich zum Dialog-Entwurf (`dialog.md`) je Schritt eine Angabe zu
-  **S1** (Latenzbudget des Werkzeugs) und **S3** (welche Angaben der Server normalisiert).
+  **S1** (Latenzbudget des Werkzeugs), **S3** (welche Angaben der Server normalisiert) und **S5**
+  (welche Server-Rückfrage greift, wenn die Angabe falsch gehört wurde).
+- Prüfberichte des Anrufer-Tests ordnen jeden gefallenen Anruf einer Befundklasse zu
+  (Agent · Testaufbau · Grenze Spracherkennung, S5 Punkt 4).
 - Der Quality-Auditor prüft diese Datei als Teil der Kategorie „Dialogführung", **meldet Verstöße
   aber bis v1.0 nur als Hinweis, nicht als FAIL** — eine unbewiesene Regel darf keine Abnahme blockieren.
-- Nach dem POC: je Regel eine Zeile „Beleg: …" (Datum, Testfall, Ergebnis) oder Streichung.
+- Nach dem POC-Gate: je Regel eine Zeile im Belegstand (Datum, Testfall, Ergebnis) oder Streichung.

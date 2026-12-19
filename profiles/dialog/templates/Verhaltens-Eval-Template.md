@@ -1,5 +1,7 @@
 # Verhaltens-Eval — <KI-Persona> (Vorlage)
 
+> Vorlage aus dem Profil `dialog` (v3.10); im Projekt unter `docs/templates/Verhaltens-Eval-Template.md`.
+
 **Worum es hier geht**
 - KR<n> — ein Kriterium dieses Evals (Präfix „KR", damit es nicht mit den Kommunikationsregeln K1/K2 verwechselt wird) — nichts
 - BUG-<xx> — Befund im Bug-Tracker, den das Kriterium künftig fängt — nichts
