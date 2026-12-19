@@ -129,4 +129,4 @@ Siehe Anlage A, Abschnitt „Kern-Dateien … Verschiebung" (12 Dateien). Vorsch
 
 **Anlagen:** A = `2026-12-19-anlage-a-pm-learnings.md` (40 Erkenntnisse mit Beleg) · B = `2026-12-19-anlage-b-ecc-poc-stack.md` (ECC-Prüfung für den POC-Stack)
 
-**Freigabe: alle / nur Nummern … / keine?**
+**Freigabe: alle wie empfohlen — Thorsten, 19.12.2026 14:42 („Ja"). Einbau v3.9 (Kern) und v3.10 (Profile), danach Übernahme der lesenden v3.8-Teile ins POC-Repo.**
