@@ -40,6 +40,18 @@ wirkt deshalb erst, wenn `/scaffold` (oder der Kit-Update-Lauf beim Übertragen)
 4. **Unsicher?** → Profil, nicht Kern. Etwas aus einem Profil in den Kern zu heben ist billig; etwas
    Falsches aus dem Kern zu entfernen kostet jedes Projekt eine Rückfrage.
 
+## Herkunft entscheidet über den Weg in den Kern (v3.9, E8)
+| Herkunft der Erkenntnis | Weg | Prüfsatz |
+|---|---|---|
+| **Entscheidung des Menschen** (Arbeitsweise, Begriffe, Freigabe-Form, Kostenverantwortung …) | geht **direkt** in den Kern (bzw. in die Schicht, für die sie gilt) | Beleg: Datei und Zeitpunkt der Entscheidung in der Vorschlagsliste |
+| **Lehre eines Agenten**, in **≥ 2 Projekten** belegt | in den Kern | je Projekt ein Beleg (Datei:Zeile) in der Vorschlagsliste |
+| **Lehre eines Agenten**, bisher in **einem** Projekt belegt | ins **Profil** (wenn anwendungsartbezogen) oder bleibt im **Projekt** — mit Vermerk „Kern-Kandidat, wartet auf zweiten Beleg (Projekt, Datum)" | die Vorschlagsliste führt solche Zeilen in einem eigenen Abschnitt „wartet auf zweiten Beleg"; beim nächsten Lauf wird jede dieser Zeilen gegen die neuen Projekte geprüft |
+*Warum:* Eine Agenten-Lehre aus einem einzigen Projekt kann eine Eigenheit dieses Projekts sein; im Kern
+kostet sie dann jedes künftige Projekt eine Rückfrage. Eine Entscheidung des Menschen dagegen ist sein
+Wille für alle Projekte und braucht keinen zweiten Beleg. *Ausnahme:* Behebt die Lehre einen
+**Widerspruch oder Fehler im Kit selbst** (falscher Verweis, fehlende Datei, widersprüchliche Regel), geht
+sie direkt in den Kern — das ist eine Korrektur, keine neue Lehre.
+
 ## Typische Fälle
 | Erkenntnis | Schicht | Warum |
 |---|---|---|

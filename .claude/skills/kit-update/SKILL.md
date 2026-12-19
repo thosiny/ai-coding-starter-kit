@@ -60,7 +60,9 @@ For every finding decide:
 - **Ziel-Schicht:** Kern, Profil `<name>` (name it; propose a new profile only when ≥2 findings need it),
   or Projekt (stays).
 - **Ziel-Datei** (exact path in the kit) and **Art des Einbaus** (new file, new section, edit of rule X).
-- **Beleg** (file + line, commit, or chat link + date).
+- **Beleg** (file + line, commit, or chat link + date) and **who**: decided by the human, or lesson of an
+  agent. An agent lesson goes into the core only with evidence from **≥ 2 projects**; otherwise profile or
+  project with the note "Kern-Kandidat, wartet auf zweiten Beleg" (v3.9, E8, `references/kern-und-profile.md`).
 - **Konflikt** with an existing kit rule? Then say which wins and why.
 
 Merge duplicates. A finding that only restates an existing kit rule is not new — drop it, unless the
