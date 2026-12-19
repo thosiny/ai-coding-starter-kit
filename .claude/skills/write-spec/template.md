@@ -51,7 +51,7 @@
 - **Abhängig von:**
 - **Parallel-safe:**
 - **Modell:**
-- **Testfälle:** TC-<n>-<lfd>, TC-<n>-<lfd>  <!-- v2.8 (T1): die nummerierten Testfälle in `docs/tests/PROJ-<n>-<feature>.md` nach `docs/templates/Testfaelle-Template.md`. /write-spec legt die Köpfe an (Nummer, Story, Anforderungen, Kriterium); der Orchestrator ergänzt Testdaten, URL und Schritte vor Tor 1. Muss den Mehrwert-Check enthalten. -->
+- **Testfälle:** TC-<n>-<lfd>, TC-<n>-<lfd>  <!-- v2.8 (T1): die nummerierten Testfälle in `docs/tests/PROJ-<n>-<feature>.md` nach `docs/templates/Testfaelle-Template.md`. /write-spec legt die Köpfe an (Nummer, Story, Anforderungen, Kriterium); der Orchestrator ergänzt Testdaten, URL und Schritte vor der Wellen-Prüfung (Freigabe). Muss den Mehrwert-Check enthalten. -->
 - **Stufe-B-Test:**
 - **Mensch nötig für:**
 
@@ -62,7 +62,13 @@
 - [ ] Question 1
 
 ## Decision Log
-<!-- Record of conscious decisions made and why. Added to by /write-spec and /architecture. -->
+<!-- Record of conscious decisions made and why. Added to by /write-spec, /architecture and the Product Manager. -->
+
+### Entscheidungen des Menschen
+<!-- v3.9 (V1, K-T9): Jede Entscheidung des Menschen, die dieses Feature betrifft, steht SOFORT hier — mit exaktem Zeitpunkt und Wortlaut, nicht nur im Chat. Nur Entscheidungen des Menschen; Lesarten eines Agenten tragen „Einschätzung Agent — zu bestätigen“. Quelle: Nummer aus dem Entscheidungspaket (E1…En) oder Chat-Zitat. -->
+| Nr | Entscheidung (Wortlaut) | Zeitpunkt (TT.MM.JJJJ HH:MM) | Quelle | gilt für |
+|----|-------------------------|------------------------------|--------|----------|
+| _E1_ | _„alle übernehmen“ — Option B (…)_ | _19.12.2026 14:42_ | _docs/plans/M3-Entscheidungspaket.md_ | _PKT-1, PKT-2_ |
 
 ### Product Decisions
 <!-- Added by /write-spec -->
@@ -71,7 +77,7 @@
 | _Example: Limit to 3 tags per item_ | _Keeps UI simple for MVP; can be raised later_ | YYYY-MM-DD |
 
 ### Technical Decisions
-<!-- Added by /architecture -->
+<!-- Added by /architecture. v3.9 (B22/E10): jede tragende Entscheidung verweist auf ihre ADR (`docs/adr/ADR-<nr>-*.md`) bzw. auf die Zeile der Übernehmen-oder-Bauen-Tabelle im Synthese-Bericht. Builder tragen hier nichts ein. -->
 | Decision | Rationale | Date |
 |----------|-----------|------|
 | _Example: localStorage over Supabase_ | _No user accounts needed; data is device-local_ | YYYY-MM-DD |

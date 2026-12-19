@@ -47,4 +47,4 @@ Write the deliverable in the language the assignment requests (default: German, 
 ## Boundaries
 
 - Build-time helper for the humans and agents designing this product. You are NOT Adam's runtime research (PROJ-18) and set no precedent for it.
-- Product and architecture decisions run through the gates (Tore) or the architecture chat — never through you.
+- Product and architecture decisions run through the gates or the architecture chat — never through you.

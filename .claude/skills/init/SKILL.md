@@ -44,7 +44,7 @@ the interview. Follow `docs/Voice-Erweiterung-Vorgehensmodell.md` §1:
 3. Every requirement line carries `Quelle: <document>, <section>`. Anything missing or contradictory
    is entered as `LÜCKE:` / `WIDERSPRUCH:` — never filled with something plausible (D14).
 4. Ask ONLY about the gaps: one question per gap with your recommendation, bundled in ONE questionnaire.
-5. Then Understanding Echo + Challenge + Tor 0 exactly as below. The backend and design-system
+5. Then Understanding Echo + Challenge + Start Projekt exactly as below. The backend and design-system
    questions are skipped when the source document already answers them (cite where).
 
 ## Interview Phase
@@ -114,7 +114,7 @@ Write `docs/PRD.md` with:
 
 Present the draft PRD to the user for review before saving. Apply feedback, then save.
 
-## Epics + Release Scoping (Tor 0 — the user decides)
+## Epics + Release Scoping (Start Projekt — the user decides)
 
 Structure decisions belong to the human. Your job is a well-reasoned **proposal**:
 
@@ -122,7 +122,7 @@ Structure decisions belong to the human. Your job is a well-reasoned **proposal*
 2. **Release scoping:** Propose what belongs to Release 1 (= MVP, all P0), what to R2+ (P1/P2). Rule of thumb: R1 is the smallest version that proves the product's core promise end-to-end.
 3. Record the approved epics in `features/INDEX.md` (Epics table: EPIC-1, EPIC-2, … with name and status) and in the PRD.
 
-The user's approval of epics + release cut + priorities is **Tor 0 (Scope-Freigabe)** — see `docs/Agenten-Vorgehensmodell.md` §3.
+The user's approval of epics + release cut + priorities is **Start Projekt (Scope-Freigabe; früher „Tor 0“/„Gate 0“)** — see `docs/Agenten-Vorgehensmodell.md` §3.
 
 ## After PRD: Create the Feature Map
 
@@ -164,7 +164,7 @@ Apply feedback, then update `features/INDEX.md` and the "Next Available ID" line
 - [ ] If frontend-only: noted in PRD Constraints
 - [ ] Design system decision resolved
 - [ ] If design system provided: saved to `docs/design-system.md` and referenced in PRD
-- [ ] Epics approved by the user (Tor 0) and recorded in INDEX.md Epics table
+- [ ] Epics approved by the user (Start Projekt) and recorded in INDEX.md Epics table
 - [ ] Release cut (R1 vs. later) approved by the user
 - [ ] Every feature respects Single Responsibility and belongs to exactly one epic
 - [ ] Dependencies between features documented
@@ -176,7 +176,7 @@ Apply feedback, then update `features/INDEX.md` and the "Next Available ID" line
 ## Handoff
 After user approval:
 
-> "Project setup complete (Tor 0 passed). Run `/write-spec` to start speccing your first feature: **[recommended first feature name]** (PROJ-1)."
+> "Project setup complete (Start Projekt passed). Run `/write-spec` to start speccing your first feature: **[recommended first feature name]** (PROJ-1)."
 
 ## Git Commit
 ```
