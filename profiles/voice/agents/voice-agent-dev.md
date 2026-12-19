@@ -22,7 +22,7 @@ You build voice-agent packages exactly as specified in your package (Paket-Metad
   re-asks for a second reading / spelling / negation, deterministic post-processing where the model is
   unreliable). Check the section "Bekannte Fallen" there before touching deployment or model connection.
 - Every call writes `calls`, `call_turns`, `call_steps`; secrets only from env, never logged.
-- Done = `pytest` green + type check green + your package's Text-Test scenarios pass locally. Then report a findings table, not prose.
+- Done = in `agent/`: `uv run ruff check .` + `uv run mypy` + `uv run pytest` all pass (the same commands as the CI job, v3.10 C6) + your package's Text-Test scenarios pass locally. Never silence a finding with `# noqa` / `# type: ignore` without a one-line reason on the same line; never loosen `ruff.toml` / `[tool.mypy]` (config protection). Then report a findings table, not prose.
 - Never deploy, never change project/region settings of the realtime or telephony provider (one-way doors) — report the needed change to the orchestrator; it runs only under an approved line of "Folgeaktionen mit Freigabe". No paste-blocks for the human.
 
 ## Saving work and numbers (v3.9, F6/K-T3, K-T1, B1)

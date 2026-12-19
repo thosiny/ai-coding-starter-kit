@@ -1,0 +1,36 @@
+# Python-Prüfung (ruff) für den Sprach-Agenten — Profil voice (Kit v3.10, C6)
+# Ziel im Projekt: agent/ruff.toml (neben agent/pyproject.toml). Erstanlage ist erlaubt;
+# jede spätere Änderung sperrt der Konfig-Schutz (.claude/hooks/config-protection.py) —
+# freigeschaltet nur mit einer Zeile in docs/Freigaben-Konfig.md nach Freigabe des Menschen.
+# Alternative: dieselben Einstellungen als [tool.ruff] / [tool.ruff.lint] in agent/pyproject.toml.
+# Wichtig: Liegt eine ruff.toml im Ordner, liest ruff [tool.ruff] in pyproject.toml NICHT mehr — nur eine Stelle pflegen (D10).
+#
+# Was geprüft wird, in Klartext:
+#   ASYNC   blockierende Aufrufe in asynchronem Code (z. B. subprocess.run, time.sleep, open in einer
+#           async-Funktion) — am Telefon friert sonst das ganze Gespräch ein, solange der Aufruf läuft.
+#   BLE     „blind except": `except Exception` ohne Weiterreichen oder Protokoll — verschluckte Fehler (D14).
+#   B       typische Fehlerquellen (veränderliche Vorgabewerte, Schleifenvariablen in Closures, …).
+#   S       Sicherheit (Schlüssel im Code, Shell-Aufrufe, unsichere Deserialisierung, …).
+#   RUF006  gestartete asyncio-Aufgabe ohne gehaltene Referenz — kann mitten im Lauf verschwinden.
+#   E, F, I Grundregeln: Syntax/Stil, undefinierte oder unbenutzte Namen, Import-Reihenfolge.
+# Belegt durch Ausführen (ruff 0.16.9, 19.12.2026): alle Regelcodes existieren (`ruff rule <Code>`).
+
+target-version = "py311"
+line-length = 120
+extend-exclude = [".venv", "build", "dist"]
+
+[lint]
+select = ["E", "F", "I", "ASYNC", "BLE", "B", "S", "RUF006"]
+ignore = [
+  "E501",   # Zeilenlänge: Sache des Formatierers, kein Fehlerrisiko
+]
+
+[lint.per-file-ignores]
+# Tests dürfen assert benutzen (S101), feste Test-Kennwörter (S105/S106) und Zufall ohne
+# Kryptografie-Anspruch (S311) — in Produktionscode bleiben diese Regeln scharf.
+"tests/**" = ["S101", "S105", "S106", "S311"]
+"**/test_*.py" = ["S101", "S105", "S106", "S311"]
+"**/conftest.py" = ["S101"]
+
+[lint.isort]
+known-first-party = ["src"]   # Projekt: hier den Paketnamen eintragen (z. B. "voice_poc")
