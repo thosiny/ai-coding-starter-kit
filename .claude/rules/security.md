@@ -30,6 +30,11 @@ paths:
 - Referrer-Policy: origin-when-cross-origin
 - Strict-Transport-Security with includeSubDomains
 
+## Tool and MCP Versions (v3.9, E12)
+- MCP servers and tool packages (CLI tools, `npx` helpers, agent plugins) are pinned to a **fixed version** in config and scripts — never `@latest` or an unpinned `npx <pkg>`
+- Version bumps are a deliberate change in their own commit, with a note on what changed
+- Check: `grep -rn "@latest" .mcp.json .claude/ package.json scripts/` returns nothing (shadcn's interactive `add` command during development is the only exception)
+
 ## Code Review Triggers
 - Any changes to RLS policies require explicit user approval
 - Any changes to authentication flow require explicit user approval
