@@ -1,6 +1,6 @@
 # Agenten-Entwicklungssystem — Blaupause
 
-**Version 1.0 — 14. Juli 2026**
+**Version 1.1 — 19. Dezember 2026** (v1.0 vom 14.07.2026; v1.1 = Kit v3.9: Gate-Begriffe, Git-Hoheit bei den Agenten, Regeln für mehrere Stränge, Parallelität als PM-Vorschlag)
 
 **Was ist das?** Die Betriebsanleitung für ein Team aus KI-Agenten, das Apps in Tagen statt Monaten baut. Sie erweitert die bestehende Kit-Methodik (siehe `AI-App-Development-Kit-Methodik.md`) um drei Dinge: **parallele Builder** in eigenen Arbeitskopien (Worktrees), einen **Orchestrator**, der Arbeit zerlegt und wieder zusammenführt, und die **Test-Doppelstrategie** (§9 der Methodik) als festen, automatisierten Bestandteil.
 
@@ -8,8 +8,8 @@
 
 **Deine drei Grundsatz-Entscheidungen (am 14.07.2026 festgelegt):**
 1. **Qualität vor Sparsamkeit bei der Modellwahl** — starke Modelle bauen gleich richtig, statt dass billige Modelle in Fehlerschleifen Token verbrennen. Die teuerste Arbeit ist Arbeit, die zweimal gemacht wird.
-2. **Zwei Freigabe-Tore** — du gibst den Zerlegungsplan frei (Tor 1) und nimmst das getestete Gesamtergebnis ab (Tor 2). Dazwischen läuft das Team autonom.
-3. **Maximal 3 parallele Builder, typisch 2** — einstellbar pro Projekt (siehe §3.5).
+2. **Zwei Entscheidungen je Meilenstein** — du gibst den Arbeitsplan frei (**Start Mx**) und nimmst das getestete Gesamtergebnis ab (**Abnahme Mx**). Dazwischen läuft das Team autonom; Freigabe und Abschluss jeder einzelnen Welle prüft der Product Manager selbst (**Wellen-Prüfung**; früher „Tor 1 / Tor 2" je Welle).
+3. **Parallele Builder nach Vorschlag des PM** — Kit-Standard max. 3, typisch 2; der PM schlägt bei Start Mx die sinnvolle Obergrenze mit Begründung vor (siehe §3.5).
 
 ---
 
@@ -33,13 +33,13 @@
 
 | # | Rolle | Läuft als | Modell | Warum dieses Modell | Klare Grenzen |
 |---|-------|-----------|--------|---------------------|----------------|
-| 1 | **Orchestrator** (Bauleiter) | Hauptsitzung (Cowork oder Claude Code) | **Fable** (in Cowork) / **Opus** (in Claude Code) | Zerlegung ist die folgenreichste Entscheidung im ganzen Ablauf: ein schlechter Schnitt erzeugt Merge-Konflikte und Doppelarbeit. Hier zahlt sich das stärkste Modell am meisten aus. | Schreibt **keinen Code**. Zerlegt, verteilt, überwacht, eskaliert. Holt an Tor 1 deine Freigabe. |
+| 1 | **Orchestrator** (Bauleiter) | Hauptsitzung (Cowork oder Claude Code) | **Fable** (in Cowork) / **Opus** (in Claude Code) | Zerlegung ist die folgenreichste Entscheidung im ganzen Ablauf: ein schlechter Schnitt erzeugt Merge-Konflikte und Doppelarbeit. Hier zahlt sich das stärkste Modell am meisten aus. | Schreibt **keinen Code**. Zerlegt, verteilt, überwacht, eskaliert. Legt die Welle dem Product Manager zur Wellen-Prüfung vor; deine Freigabe holt der PM einmal bei Start Mx. |
 | 2 | **Spec-Writer** (Produktmanager, `/write-spec`) | Hauptsitzung | **Opus/Fable** | Interviews sind token-günstig (wenig Output), aber ihre Qualität entscheidet über alles Nachgelagerte. Eine unklare Spec ist die häufigste Schleifen-Ursache. | Beschreibt WAS, nie WIE. Kein Code, keine Technik-Entscheidungen. |
 | 3 | **Architekt** (`/architecture`) | Hauptsitzung | **Opus/Fable** | Entwirft den Bauplan **und** die Paket-Metadaten (§3.2) — die Grundlage der Parallelisierung. Fehler hier kosten eine ganze Welle. | Kein Code. Definiert Nahtstellen-Verträge zwischen Paketen. |
 | 4 | **Frontend-Builder** (`/frontend`) | Unter-Agent im eigenen Worktree | **Opus** (Standard) / **Sonnet** (nur für isolierte, rein kosmetische Pakete mit wasserdichter Spec) | UI-Arbeit an Widgets war im ersten Projekt die größte Schleifen-Quelle (Fokusverlust, Remounts, Drag&Drop). Quality-first. | Nur Dateien im eigenen Paket. Frozen Files tabu. Meldet fertig erst nach lokalem `typecheck`. |
-| 5 | **Backend-Builder** (`/backend`) | Unter-Agent im eigenen Worktree | **Opus** (immer) | Auth, RLS, Datenmodell — hier sind Fehler am teuersten und die Guardrails am strengsten. Kein Sonnet-Fall. | Schreibt Migrationen nur als Dateien in `supabase/migrations/` — **anwenden tust du** im Supabase-SQL-Editor. RLS nie deaktivieren. |
+| 5 | **Backend-Builder** (`/backend`) | Unter-Agent im eigenen Worktree | **Opus** (immer) | Auth, RLS, Datenmodell — hier sind Fehler am teuersten und die Guardrails am strengsten. Kein Sonnet-Fall. | Schreibt Migrationen nur als Dateien in `supabase/migrations/` (Nummer als Platzhalter, die endgültige vergibt der Integrator). Angewendet werden sie vom Agenten über den Datenbank-Zugang — in Produktion nur im Rahmen einer freigegebenen Entscheidung (Einwegtür). RLS nie deaktivieren. |
 | 6 | **Tester A** (QA-Explorer, `/qa-explore`) | Unter-Agent | **Sonnet** | Explorativ klicken, lesen, melden — kein Reparieren, also kein Schleifenrisiko. Sonnet reicht für adaptives Browser-Klicken; Haiku nicht. Entlastet das teure Bau-Modell komplett. | **Repariert nie selbst.** Loggt sich nie mit echten Zugangsdaten ein — Passwörter tippst du. Meldet nur Befunde: bestanden / Fehler + Ursache. |
-| 7 | **Integrator/Reviewer** | Unter-Agent (nach jeder Welle) | **Opus** | Zusammenführen ist Diagnose-Arbeit: Nahtstellen prüfen, Konflikte auflösen, Root-Cause statt Symptom. Das schwächste Glied hier macht die ganze Parallelisierung zunichte. | Merged Worktrees, lässt `typecheck` (Sandbox) laufen, gibt dir Copy-&-Paste-Blöcke für `npm test`/`build` auf dem Mac. **Committet nie selbst** — Commits machst du. |
+| 7 | **Integrator/Reviewer** | Unter-Agent (nach jeder Welle) | **Opus** | Zusammenführen ist Diagnose-Arbeit: Nahtstellen prüfen, Konflikte auflösen, Root-Cause statt Symptom. Das schwächste Glied hier macht die ganze Parallelisierung zunichte. | Merged Worktrees, lässt `typecheck`, Tests und Build laufen (dieselben Befehle wie CI), vergibt endgültige Vertrags-, Migrations- und Konfig-Versionen, committet und pusht selbst (angekündigt, nie force-push). Den Merge auf `main` verantwortet der PM. |
 | 8 | **DevOps** (`/deploy`) | Hauptsitzung | **Sonnet**, Eskalation zu Opus bei Fehlern | Deployment ist mechanisch und checklisten-getrieben — der eine Sonnet-freundliche Schritt. | Keine Secrets anfassen. Vercel-Logs lesen, nicht raten. |
 
 **Wo Haiku vertretbar ist (die einzigen Fälle):** mechanische Massen-Arbeit ohne Urteilsvermögen — z. B. eine Liste von 40 Übersetzungs-Strings nach Vorlage eintragen, Log-Dateien zusammenfassen, Dateien nach exaktem Muster umbenennen. Nie für UI-Klicken, nie für Code-Entscheidungen.
@@ -95,10 +95,11 @@
 1. ZERLEGEN    Orchestrator + Architekt schneiden die anstehende Arbeit
                in Pakete (Format §3.2), legen Wellen-Reihenfolge fest.
                           ↓
-2. ═══ TOR 1: DEINE FREIGABE ═══
-   Du siehst: Paketliste, was parallel läuft, welches Modell wo,
-   welche Nahtstellen-Verträge, was von dir gebraucht wird (Migrationen?).
-   Du bestätigst oder korrigierst — wie bei „Grill Me".
+2. ═══ WELLEN-PRÜFUNG (START) — DER PRODUCT MANAGER ═══
+   Er prüft: Paketliste, was parallel läuft, welches Modell wo,
+   welche Nahtstellen-Verträge — gegen den bei Start Mx freigegebenen
+   Arbeitsplan. Du wirst nur gefragt, wenn Budget, Umfang oder eine
+   Einwegtür außerhalb des Pakets berührt sind.
                           ↓
 3. VERTEILEN   Orchestrator startet je Paket einen Builder-Unter-Agenten
                im eigenen Git-Worktree. Jeder Builder liest NUR: CLAUDE.md,
@@ -116,36 +117,45 @@
                Prüft Nahtstellen-Verträge. Konflikt → er löst ihn, oder
                schickt EIN Paket mit präzisem Änderungsauftrag zurück.
                           ↓
-7. STUFE B     Playwright-Tests fürs Neue werden geschrieben; du bekommst
-               Copy-&-Paste-Blöcke für npm test / test:e2e / build (Mac).
+7. STUFE B     Playwright-Tests fürs Neue werden geschrieben und laufen
+               (lokal und in CI dieselben Befehle).
                           ↓
-8. ═══ TOR 2: DEINE ABNAHME ═══
-   Alles grün → du prüfst das Ergebnis selbst im Browser gegen die
-   Abnahmekriterien. Danach: Commit-Block zum Einfügen, ggf. /deploy.
+8. ═══ WELLEN-PRÜFUNG (ABSCHLUSS) — DER PRODUCT MANAGER ═══
+   Alles grün (mit Lauf-Nummer) → Merge auf main, CI auf main abwarten,
+   ggf. Bereitstellung (gilt erst, wenn das Live-System die neue Version
+   meldet). Deine Abnahme folgt gebündelt bei Abnahme Mx.
 ```
 
 **Warum diese Reihenfolge:** Stufe A **vor** der Integration findet Fehler dort, wo sie billig zu beheben sind (im isolierten Worktree, vom Builder, der den Kontext noch hat). Die Integration in Risiko-Reihenfolge mit Prüfung nach jedem Schritt stellt sicher, dass ein Konflikt immer genau einem Merge zuzuordnen ist — dieselbe Logik wie „ein File pro Fix".
 
-**Ergebnis:** Du wirst pro Welle genau zweimal gebraucht (plus die mechanischen Handgriffe: Migration anwenden, npm-Befehle, Commit einfügen) — alles andere läuft durch.
+**Ergebnis:** Du wirst je Meilenstein genau zweimal gebraucht (Start Mx, Abnahme Mx) — keine mechanischen Handgriffe; alles andere läuft durch.
 
 ### 3.4 Was der Orchestrator laufend managt
 
 - **Status:** Er führt `features/INDEX.md` weiter (der bewährte Lebenszyklus gilt unverändert) und zusätzlich einen Wellen-Status: welches Paket bei welchem Builder, in welchem Zustand (Bauen / Stufe A / bereit zur Integration / integriert).
 - **Nahtstellen:** Ändert ein Builder etwas am Vertrag (kommt vor: die Realität widerspricht dem Plan), stoppt der Orchestrator die betroffenen Pakete, lässt den Architekten den Vertrag anpassen und informiert beide Seiten. Nie stillschweigend.
-- **Umgebungs-Grenzen:** Er sammelt alles, was **du** tun musst (Migrationen, npm-Befehle, Commits), in klaren Copy-&-Paste-Blöcken — gebündelt, nicht tröpfchenweise.
+- **Umgebungs-Grenzen:** Was die Sandbox nicht kann, löst er über Werkzeuge (Datenbank-Zugang, CI-Läufer, Preview-Deployments, Claude in Chrome). Beim Menschen landen nur Geheimnisse, Zahlungen, Identität und ausdrückliche Bestätigungen — gesammelt in `docs/Mensch-Aufgaben.md`, nie als Befehlsblock.
 
 ### 3.5 Der Parallelitäts-Regler
 
-**Was:** Standard ist **maximal 3 Builder, typisch 2**. Zu Projektbeginn (und jederzeit auf Zuruf) fragt dich der Orchestrator: „Wie viele parallele Builder für dieses Projekt?" Deine Antwort wird als eine Zeile in der `CLAUDE.md` des Projekts festgehalten:
+**Was:** Kit-Standard ist **maximal 3 Builder, typisch 2**. Bei jedem Start Mx **schlägt der Product Manager die sinnvolle Obergrenze mit Begründung vor** (unabhängige Pakete, Shared-Kernel-Anteil, Nutzungslimits, Budget) statt den Standard still zu übernehmen (v3.9, B28). Deine Entscheidung wird als eine Zeile in der `CLAUDE.md` des Projekts festgehalten:
 
 ```
 ## Orchestrierung
-MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2. Nur nach Rücksprache ändern.
+MAX_PARALLEL_BUILDERS: 3   # Kit-Standard 3; PM schlägt bei Start Mx die Obergrenze mit Begründung vor.
 ```
 
 Du kannst den Wert jederzeit ändern lassen („Setz die Builder auf 2") — der Orchestrator bestätigt und passt die laufende Planung an.
 
-**Warum max. 3:** Über 3 Worktrees steigen Naht-Konflikte schneller als der Zeitgewinn, die Integrationsprüfung auf deinem Mac wird zum Flaschenhals, und drei parallele Opus-Instanzen sind auch fürs Wochenbudget die Obergrenze des Vernünftigen.
+**Warum standardmäßig max. 3:** Über 3 Worktrees steigen Naht-Konflikte oft schneller als der Zeitgewinn, und drei parallele Opus-Instanzen sind für viele Tarife die Obergrenze des Vernünftigen. Mit einem größeren Tarif und gut geschnittenen Paketen kann mehr sinnvoll sein — das begründet der PM im Vorschlag.
+
+### 3.6 Mehrere Agenten und Stränge auf einem Repo (v3.9, B4, K-T1, F11, K-T3)
+
+**Was:** Sobald mehrere Builder oder mehrere Arbeitsstränge (z. B. zwei Meilenstein-Folgen eines Projekts) auf **einem** Repository arbeiten, gelten die Spielregeln aus `.claude/rules/general.md`, Abschnitt „Several agents / strands on one repo": CI auf `main` nach jedem Merge abwarten · Bereitstellung nur hinter grüner CI (`pipefail`, `&&`) · feste Nummernbereiche nur für BUG-/TC-Nummern · Vertrags-, Migrations- und Konfig-Versionen vergibt erst der Integrator (Builder nutzen Platzhalter) · kein `git stash` in parallelen Arbeitskopien · „grün" nur mit Lauf-Nummer · vor jeder Bereitstellung eines gemeinsamen Stands prüfen, ob der andere Strang den eigenen Kanal ändert (Anweisungen, Werkzeuge **und** geteilte Daten wie Wortlisten). Dazu: Builder sichern Zwischenstände (Commit spätestens zur Hälfte der Arbeit, Bericht vor dem Schrittlimit). Geteilte Ressourcen (wartende CI-Läufe einer Sperrgruppe, Modell-Kontingent) werden vor jedem Großlauf geprüft und in der Übergabe angekündigt.
+
+**Warum:** In einem realen Projekt kollidierten parallel vergebene Nummern fünfmal in zwei Tagen, ein Strang machte die CI des anderen rot, und eine Bereitstellung lief trotz roter CI.
+
+**Ergebnis:** Zwei Stränge auf einem Repo stören sich nicht still; jede Kollision fällt beim Merge auf, nicht beim Kunden.
 
 ---
 
@@ -155,18 +165,18 @@ Du kannst den Wert jederzeit ändern lassen („Setz die Builder auf 2") — der
 
 **Stufe A — der explorative Klick-Tester (`/qa-explore`, Sonnet).**
 - **Sitzt:** direkt nach „Paket gebaut + typgeprüft", **vor** der Integration — und noch einmal nach der Integration fürs Zusammenspiel.
-- **Tut:** fährt pro Abnahmekriterium den Klickpfad aus der Paket-Spec im echten Browser ab (klicken, Formulare füllen, Konsole und Netzwerk-Antworten lesen). Braucht deinen laufenden Dev-Server (`npm run dev` auf dem Mac — er sagt dir, wann).
+- **Tut:** fährt pro Abnahmekriterium den Klickpfad aus der Paket-Spec im echten Browser ab (klicken, Formulare füllen, Konsole und Netzwerk-Antworten lesen) — gegen einen Dev-Server, den der Agent selbst startet, oder gegen eine Preview-URL.
 - **Meldet zurück:** pro Kriterium eine Zeile — ✅ bestanden oder ❌ Fehler + **benannte Ursache** (aus Konsole/Netzwerk gelesen, nie geraten). Der Befund geht an den Builder, nicht an dich — du siehst nur das Endergebnis.
 - **Repariert:** nichts. Niemals. Das trennt Finden von Beheben und macht die Rolle schleifensicher.
-- **Grenzen:** Passwörter tippst du (er sagt dir, wann du dich einloggen sollst, und übernimmt danach). Test-Zugangsdaten für unkritische Testkonten kommen aus `.env` (`E2E_*`).
+- **Grenzen:** Echte Passwörter tippst du; Testkonten werden über Einladungslinks angelegt, ihre Zugangsdaten kommen aus `.env` (`E2E_*`).
 
 **Stufe B — das Playwright-Regressionsnetz (dauerhaft, pro Lauf kostenlos).**
-- **Sitzt:** nach bestandener Integration, vor Tor 2.
-- **Tut:** Für jedes bestandene Abnahmekriterium entsteht ein Playwright-Test in `e2e/` (der Dateiname steht schon in der Paket-Spec, Feld „Stufe-B-Test"). Läuft headless auf deinem Mac (`npm run test:e2e`) — **ohne Modell-Token**.
+- **Sitzt:** nach bestandener Integration, vor dem Wellen-Abschluss.
+- **Tut:** Für jedes bestandene Abnahmekriterium entsteht ein Playwright-Test in `e2e/` (der Dateiname steht schon in der Paket-Spec, Feld „Stufe-B-Test"). Läuft headless in der Sandbox bzw. in CI (`npm run test:e2e`) — **ohne Modell-Token**.
 - **Schützt:** für immer. Jede künftige Welle lässt das ganze Netz mitlaufen; jede Regression wird sofort sichtbar, bevor sie dich erreicht.
 - **Regel (aus dem Meta-Learning §7 der Methodik):** Das Netz darf nie stillschweigend gelöscht oder übersprungen werden. Ein fehlschlagender Test ist Information, kein Hindernis.
 
-**Wie „fertig" geprüft wird:** „Fertig" bleibt die Definition aus der `CLAUDE.md` — typecheck + Test + Build + im Browser verifiziert + bei Daten mit RLS an. Neu ist nur, **wer** prüft: Stufe A übernimmt das Browser-Durchklicken (statt des teuren Bau-Modells oder dir), Stufe B übernimmt das Wieder-und-wieder-Prüfen (statt irgendjemandem). Du prüfst an Tor 2 nur noch das, was ein Mensch am besten prüft: Fühlt es sich richtig an, tut es das Richtige?
+**Wie „fertig" geprüft wird:** „Fertig" bleibt die Definition aus der `CLAUDE.md` — typecheck + Test + Build + im Browser verifiziert + bei Daten mit RLS an. Neu ist nur, **wer** prüft: Stufe A übernimmt das Browser-Durchklicken (statt des teuren Bau-Modells oder dir), Stufe B übernimmt das Wieder-und-wieder-Prüfen (statt irgendjemandem). Du prüfst bei der Abnahme Mx nur noch das, was ein Mensch am besten prüft: Fühlt es sich richtig an, tut es das Richtige?
 
 **Warum die Reihenfolge A → B:** A entdeckt (billig, flexibel, einmalig), B bewahrt (kostenlos, starr, für immer). Umgekehrt würde man Tests für Verhalten schreiben, das noch falsch ist.
 
@@ -176,25 +186,24 @@ Du kannst den Wert jederzeit ändern lassen („Setz die Builder auf 2") — der
 
 **Was:** Deine Rolle im System — vollständig aufgezählt, damit nichts überraschend kommt.
 
-**Die zwei Tore (Entscheidungen):**
-- **Tor 1 — Zerlegungsplan freigeben.** Du siehst Pakete, Parallelität, Modelle, Nahtstellen und was von dir gebraucht wird. Format wie „Grill Me": Empfehlung steht da, du bestätigst oder korrigierst.
-- **Tor 2 — Ergebnis abnehmen.** Erst wenn Stufe A und B grün sind. Du klickst selbst im Browser, gegen die Abnahmekriterien.
+**Die zwei Entscheidungen je Meilenstein:**
+- **Start Mx — Arbeitsplan freigeben.** Als ein Entscheidungspaket (Vorgehensmodell §8): Pakete, Wellen, Parallelität, Modelle, Budget, Einwegtüren, Folgeaktionen. Empfehlung steht da, du bestätigst oder korrigierst.
+- **Abnahme Mx — Ergebnis abnehmen.** Erst wenn Stufe A und B grün sind und der Bug-Tracker keine offenen Einträge hat. Du prüfst die H-Testfälle selbst.
 
-**Die mechanischen Handgriffe (keine Entscheidungen, nur Ausführung):**
-- Migrationen im Supabase-SQL-Editor anwenden (Copy-&-Paste-Block, gebündelt pro Welle).
-- `npm install` / `npm test` / `npm run build` / `npm run dev` auf dem Mac starten (Copy-&-Paste).
-- Commits einfügen (fertig formulierte Blöcke).
-- Passwörter tippen, wenn Tester A oder ein Builder einen eingeloggten Zustand braucht.
-- Geheime Keys eintragen (nur beim Projektstart, siehe Techstack-Blueprint).
+**Was beim Menschen bleibt (keine mechanischen Handgriffe mehr, v3.9 B1/B27):**
+- Geheime Schlüssel und Passwörter eintragen (Werte, die keine Geheimnisse sind, trägt der Agent selbst ein).
+- Zahlungen, Identitätsnachweise, ausdrückliche Bestätigungen von Einwegtüren.
+- Commits, Pushes, Migrationen, `npm`-Befehle macht der Agent — angekündigt, nie force-push.
 
 **Die Reißleinen (greifen automatisch — der Orchestrator überwacht sie):**
 1. **2× repariert, immer noch kaputt →** Builder stoppt. Keine dritte Runde mit demselben Modell/Kontext. Der Orchestrator startet eine **frische** Opus-Diagnose-Sitzung (sauberer Kontext, nur: Spec, Fehlerbild, Konsole/Netzwerk-Fakten). Erst mit benannter Ursache („Root cause: X") geht es weiter.
-2. **Zweimal „lass mich mal versuchen…" am selben Punkt →** Der Agent rät. Der Orchestrator benennt die fehlende Tatsache (genaue Fehlermeldung, Vercel-Log, DB-Zustand) und besorgt sie — bzw. sagt dir in einem Satz, welche eine Information du nachschauen sollst und wo (mit exaktem Klickpfad).
+2. **Zweimal „lass mich mal versuchen…" am selben Punkt →** Der Agent rät. Der Orchestrator benennt die fehlende Tatsache (genaue Fehlermeldung, Vercel-Log, DB-Zustand) und besorgt sie selbst (Connector, Claude in Chrome — `kommunikation.md` K4); nur wenn das nicht geht, fragt er dich mit Begründung.
 3. **Nahtstellen-Vertrag verletzt →** betroffene Pakete pausieren, Architekt entscheidet, beide Seiten werden informiert.
-4. **Banned-Fix erkannt** (RLS aus, `as any`, Regex-Fallback…) **→** sofortiger Stopp + Eskalation zu dir. Unverändert aus der `CLAUDE.md`.
+4. **Banned-Fix erkannt** (RLS aus, `as any`, Regex-Fallback…) **→** sofortiger Stopp + Eskalation an den PM (zu dir nur, wenn die saubere Lösung Budget oder Umfang sprengt). Unverändert aus der `CLAUDE.md`.
 5. **Budget-Bremse:** Verbraucht ein einzelnes Paket auffällig viele Runden, meldet der Orchestrator das an dich mit Empfehlung (Paket kleiner schneiden / Spec schärfen / pausieren) — bevor das Wochenbudget leidet.
+6. **Schrittlimit / Nutzungslimit:** Builder sichern Zwischenstände (Commit spätestens zur Hälfte, Bericht vor dem Schrittlimit). Droht ein Nutzungslimit, plant der PM einen Wiedereinstieg (geplante Nachricht) statt eines Abbruchs.
 
-**Ergebnis:** Du triffst pro Welle zwei Entscheidungen und machst eine Handvoll mechanischer Handgriffe. Alles andere — inklusive Fehlerbehebung bis zur Reißleine — läuft ohne dich durch.
+**Ergebnis:** Du triffst je Meilenstein zwei Entscheidungen und machst keine mechanischen Handgriffe. Alles andere — inklusive Fehlerbehebung bis zur Reißleine — läuft ohne dich durch.
 
 ---
 
@@ -214,11 +223,11 @@ Du kannst den Wert jederzeit ändern lassen („Setz die Builder auf 2") — der
 
 ## 7. Was dafür im Kit installiert wird
 
-**Was:** Diese Blaupause ist als konkrete Bausteine mitgeliefert, nicht nur beschrieben. Sie liegen installationsfertig in `docs/agenten-bausteine/` — **ein Copy-&-Paste-Block** (siehe `docs/agenten-bausteine/INSTALL.md`) kopiert sie nach `.claude/`. Alles additiv, nichts Bestehendes wird verändert:
+**Was:** Diese Blaupause ist als konkrete Bausteine mitgeliefert, nicht nur beschrieben. Sie liegen in `.claude/`; `/scaffold` bzw. `/kit-update` kopiert sie ins Projekt — der Agent macht das selbst, du tippst nichts ab:
 
 | Baustein | Ziel nach Installation | Zweck |
 |----------|------------------------|-------|
-| Skill `/orchestrate` | `.claude/skills/orchestrate/SKILL.md` | Der Bauleiter-Ablauf: zerlegen → Tor 1 → verteilen → integrieren → Tor 2 |
+| Skill `/orchestrate` | `.claude/skills/orchestrate/SKILL.md` | Der Bauleiter-Ablauf: zerlegen → Wellen-Prüfung → verteilen → integrieren → Wellen-Prüfung (Abschluss) |
 | Skill `/qa-explore` | `.claude/skills/qa-explore/SKILL.md` | Stufe A als aufrufbarer Ablauf |
 | Skill `/scaffold` | `.claude/skills/scaffold/SKILL.md` | Auto-Setup neuer Projekte (siehe Techstack-Blueprint) |
 | Agent QA-Explorer | `.claude/agents/qa-explorer.md` | Tester A: Sonnet, Browser-Werkzeuge, repariert nie |
@@ -226,11 +235,11 @@ Du kannst den Wert jederzeit ändern lassen („Setz die Builder auf 2") — der
 
 **Bestehende Bausteine, die unverändert weitergelten:** `frontend-dev.md` und `backend-dev.md` (stehen bereits auf Opus — passt zur Qualitäts-Entscheidung), `qa-engineer.md` (= Stufe B), alle Rules, alle bisherigen Skills, der Status-Lebenszyklus.
 
-**Eine empfohlene Ergänzung an der `CLAUDE.md`** (nimmst du selbst vor oder gibst sie frei — sie ist bewusst nicht automatisch eingefügt):
+**Der Orchestrierungs-Block der `CLAUDE.md`** (legt `/scaffold` an):
 
 ```markdown
 ## Orchestrierung
-MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2
+MAX_PARALLEL_BUILDERS: 3   # Kit-Standard 3; PM schlägt bei Start Mx die Obergrenze mit Begründung vor
 - Wellen laufen nach docs/Agenten-System-Blaupause.md.
 - Neue Specs im Paket-Metadaten-Format (Blaupause §3.2).
 - Reißleinen: 2×-Fix-Regel, Rate-Erkennung, Budget-Bremse (Blaupause §5).
@@ -247,19 +256,20 @@ MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2
 | Specs lesen/schreiben, INDEX/WELLE pflegen | Orchestrator | Orchestrator (direkt) |
 | Builder starten | Unter-Agenten in Claude Code | **Unter-Agenten in Cowork, je eigener Worktree** |
 | typecheck | Sandbox | Sandbox (direkt) |
-| Git: Branches, lokale Commits | du (Paste-Block) | **Orchestrator (Sandbox-Shell im Projektordner)** |
+| Git: Branches, Commits, Pushes | Agenten (angekündigt, nie force-push) | **Agenten (Sandbox-Shell im Projektordner)**; Merge auf `main` verantwortet der PM |
 | Stufe A (Browser-Test) | qa-explorer via Dev-Server | qa-explorer via **Claude in Chrome** (Dev-Server auf Mac oder Vercel-Preview) |
 | Werkzeug-Freigaben | Terminal-Dialoge | **Klick-Freigaben in Cowork** (kein Bewerten von Befehlen nötig) |
 
 **Was beim Menschen bleibt (abschließende Liste — alles andere läuft durch):**
-1. Die Tore (0/D/1/2/R) — gewollte Entscheidungen mit Briefing. Dazu: Risiko-Validierung, Änderungen am Entwicklungsansatz, Fable-Eskalationen, Requirements-Input, End-User-Test.
+1. Die Gates (Start Projekt, Design-Gate, Start Mx, Abnahme Mx, POC-/Phasen-Gate, Release-Gate) — gewollte Entscheidungen mit Briefing. Dazu: Eskalationen außerhalb des Entscheidungspakets (Budget, Umfang, Einwegtür), Requirements-Input, End-User-Test.
 2. Secrets & Passwörter — immer.
-3. `git push` — deine GitHub-Anmeldung liegt auf dem Mac; Push löst zudem das Vercel-(Preview-)Deployment aus (Governance). Ein gebündelter Befehl pro Welle.
-4. Klick-Freigaben für Werkzeuge, die Cowork anfragt (einmalige „immer erlauben"-Wahl reduziert das schnell).
+3. Klick-Freigaben für Werkzeuge, die Cowork anfragt (einmalige „immer erlauben"-Wahl reduziert das schnell).
 
-**Was der Orchestrator ausdrücklich NICHT an den Menschen delegiert (Autonomie-Protokoll, 16.07.):** SQL in den Supabase-SQL-Editor kopieren und Ergebnisse zurückmelden (macht er selbst per Browser-Steuerung), Konsole/Netzwerk/Vercel-Logs auslesen (Browser-Steuerung), Dev-Server-Pflicht (bevorzugt: Stufe A gegen die Vercel-Preview-URL nach dem Wellen-Push), und A/B-Entscheidungen mit klarer Empfehlung — dort gilt **Ankündigen-und-Weiterlaufen**: „Ich mache weiter in Reihenfolge 1-2-3 — sag Stopp" statt Warten auf Antwort. Außerdem: keine PROJ-Nummer ohne Klartext-Etikett, Status-Icons im Golden Thread pflegt er synchron mit INDEX.
+`git push` machen die Agenten selbst (v3.9, B1) — angekündigt, nie force-push; ein Push, der eine Bereitstellung auslöst, steht als Folgeaktion im Entscheidungspaket.
 
-**Sandbox-Probe beim Start (Pflicht):** Die Cowork-Sandbox kann nicht alles, was dein Mac kann. Der Orchestrator testet zu Sitzungsbeginn einmal: `npm install`? `npm test`? Dev-Server + Supabase-Verbindung? Playwright? Was fehlschlägt, läuft im Rückfall über dich (gebündelter Paste-Block) oder über Vercel-Preview-Deployments (Browser-Tests gegen die Preview-URL statt localhost). Das Ergebnis der Probe hält er in `features/WELLE.md` fest.
+**Was der Orchestrator ausdrücklich NICHT an den Menschen delegiert (Autonomie-Protokoll, 16.07.):** SQL in den Supabase-SQL-Editor kopieren und Ergebnisse zurückmelden (macht er selbst per Datenbank-Zugang oder Browser-Steuerung), Konsole/Netzwerk/Vercel-Logs auslesen (Browser-Steuerung), Dev-Server-Pflicht (bevorzugt: Stufe A gegen die Vercel-Preview-URL nach dem Wellen-Push), Abrechnungs- und Kontingentseiten lesen, und A/B-Entscheidungen mit klarer Empfehlung — dort gilt **Ankündigen-und-Weiterlaufen**: „Ich mache weiter in Reihenfolge 1-2-3 — sag Stopp" statt Warten auf Antwort. Außerdem: keine PROJ-Nummer ohne Klartext-Etikett, Status-Icons im Golden Thread pflegt er synchron mit INDEX.
+
+**Sandbox-Probe beim Start (Pflicht):** Die Cowork-Sandbox kann nicht alles, was dein Mac kann. Der Orchestrator testet zu Sitzungsbeginn einmal: `npm install`? `npm test`? Dev-Server + Supabase-Verbindung? Playwright? Was fehlschlägt, läuft im Rückfall über einen CI-Test-Läufer oder über Vercel-Preview-Deployments (Browser-Tests gegen die Preview-URL statt localhost) — nicht über dich. Werkzeugversionen werden dabei festgeschrieben. Das Ergebnis der Probe hält er in `features/WELLE.md` fest.
 
 **Wann welcher Modus:** B ist der Standard, wenn du aktiv dabei bist — direkter Dialog, keine Botenrolle. A (Claude Code im Terminal) bleibt für lange autonome Läufe ohne dich und als Rückfallebene. Beide nutzen dieselben Dateien (Specs, INDEX, WELLE) — ein Wechsel ist jederzeit verlustfrei möglich, weil der Stand in Dateien lebt, nicht im Chat.
 
@@ -279,8 +289,9 @@ MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2
    mit Prüfung nach jedem Merge.
 5. Stufe A (Sonnet klickt) entdeckt, Stufe B (Playwright) bewahrt —
    das Bau-Modell testet nie selbst.
-6. Du: Tor 1 (Plan freigeben), Tor 2 (Ergebnis abnehmen), plus
-   mechanische Handgriffe. Reißleinen greifen automatisch.
+6. Du: Start Mx (Plan freigeben), Abnahme Mx (Ergebnis abnehmen) —
+   keine mechanischen Handgriffe. Wellen-Prüfungen macht der PM.
+   Reißleinen greifen automatisch.
 7. Neue Requirements im Paket-Metadaten-Format (§3.2) — dann kann
    das System sie direkt verteilen.
 ```
@@ -300,9 +311,9 @@ MAX_PARALLEL_BUILDERS: 3   # Standard: max. 3, typisch 2
 - **Stufe A / Stufe B** — die zwei Test-Ebenen: explorativer Klick-Test durch ein günstiges Modell (A) und dauerhaftes, kostenloses Playwright-Testnetz (B).
 - **Playwright** — ein Werkzeug, das den Browser automatisch fernsteuert und Klickpfade ohne KI-Beteiligung nachspielt.
 - **Headless** — ein Browser-Lauf ohne sichtbares Fenster, für automatische Tests.
-- **Tor 1 / Tor 2** — deine zwei Freigabepunkte pro Welle: Zerlegungsplan und Endabnahme.
+- **Start Mx / Abnahme Mx** — deine zwei Entscheidungen je Meilenstein: Arbeitsplan und Abnahme. **Wellen-Prüfung** — Freigabe und Abschluss einer Welle durch den PM (früher „Tor 1 / Tor 2" je Welle).
 - **Reißleine** — eine feste Regel, die eine erkennbare Fehlentwicklung automatisch stoppt (z. B. keine dritte Reparaturrunde).
-- **Typecheck** — die automatische Typ-Prüfung des Codes (`tsc --noEmit`); läuft in der Sandbox, ohne deinen Mac.
-- **Sandbox** — die abgeschottete Linux-Umgebung, in der Agenten Befehle ausführen können; sie erreicht deine Datenbank nicht (deshalb wendest du Migrationen selbst an).
+- **Typecheck** — die automatische Typ-Prüfung des Codes (`tsc --noEmit`); läuft in der Sandbox und in CI.
+- **Sandbox** — die abgeschottete Linux-Umgebung, in der Agenten Befehle ausführen können; was sie nicht erreicht, läuft über Werkzeuge (Datenbank-Zugang, CI-Läufer), nicht über dich.
 - **Token / Guthaben** — die Verbrauchseinheit der KI-Modelle; dein Budget wird pro Woche verbraucht.
 - **Fable / Opus / Sonnet / Haiku** — die Modellfamilie, von stärkstem zu günstigstem. Fable orchestriert, Opus baut Kritisches, Sonnet testet und baut Isoliertes, Haiku macht Fließbandarbeit.
