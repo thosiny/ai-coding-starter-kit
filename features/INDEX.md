@@ -6,7 +6,7 @@
 - **Roadmap** - `/init` done, feature identified in feature map, no spec file yet
 - **Planned** - `/write-spec` done, full spec written, architecture not yet designed
 - **Architected** - `/architecture` done, tech design approved, ready to build
-- **Wireframed** *(optional)* - `/wireframe` done, screen layout approved by the user (design gate / Tor D passed)
+- **Wireframed** *(optional)* - `/wireframe` done, screen layout approved by the user (Design-Gate passed)
 - **In Progress** - `/frontend` or `/backend` active or completed, not yet in QA
 - **In Review** - `/qa` active, testing in progress
 - **Approved** - `/qa` passed, no critical/high bugs, ready to deploy
