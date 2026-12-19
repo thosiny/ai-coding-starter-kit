@@ -20,6 +20,32 @@
 > for f in .claude/rules/*.md; do diff -q "kit-updates/rules-$(basename $f)" "$f" >/dev/null 2>&1 || echo "ABWEICHUNG: $f"; done
 > ```
 
+## v3.8 (installiert 19.12.2026 durch Claude): Hooks erzwingen die Guardrails · Silent-Failure-Hunter · doppelte Prüfung · pass^k
+
+**Worum es hier geht:**
+| Kürzel | Klartext-Name | Was du damit tust |
+|---|---|---|
+| Hook | automatische Prüfung, die bei jedem Arbeitsschritt eines Agenten mitläuft und ihn stoppen kann | nichts — läuft von selbst |
+| pass^k | ein Verhaltens-Test gilt nur als bestanden, wenn er in **allen** k Läufen besteht | nichts — steht künftig in jedem Eval-Bericht |
+| ECC | „Everything Claude Code", fremdes Open-Source-Kit, Quelle der Ideen | nichts |
+
+**Was:** Umsetzung der Vorschläge 1–6 aus `kit-updates/proposals/2026-12-14-kit-update-ecc.md` (freigegeben 19.12.2026):
+1. `.claude/hooks/config-protection.py` — sperrt das Abschwächen von Lint-, Format- und Typprüf-Einstellungen; Freigabe nur über eine datierte Zeile in `docs/Freigaben-Konfig.md` nach deinem Ja.
+2. `.claude/hooks/typecheck-on-stop.py` — Typprüfung am Ende jedes Arbeitszugs; nach 2 erfolglosen Versuchen Reißleine (Eskalation statt Endlosschleife); meldet laut, wenn die Prüfung gar nicht laufen konnte.
+3. `.claude/hooks/pre-commit-check.py` — kein Commit mit Geheimnissen, Debug-Ausgaben oder falschem Nachrichtenformat.
+4. `.claude/agents/silent-failure-hunter.md` (sonnet) — sucht verschluckte Fehler und verdeckende Ersatzwerte (D14 im Code); läuft vor jedem Quality-Audit.
+5. Doppelte Prüfung bei „Abnahme Mx" und POC-Gate: zwei Quality-Auditoren ohne gemeinsamen Kontext, beide müssen bestehen (`/orchestrate` Schritt 9, `/product-manager`, `/test`).
+6. pass^k in `docs/templates/Verhaltens-Eval-Template.md`, `rules/testen.md` T7 und `/orchestrate`.
+Dazu: Hooks in `.claude/settings.json` eingetragen, Wächter-Tests `.claude/hooks/tests/test_hooks.py` (15 Fälle, je Hook Sperrfall und Normalfall), Glossar ergänzt, `.claude/.cache/` in `.gitignore`.
+
+**Prüfsatz:**
+```bash
+python3 .claude/hooks/tests/test_hooks.py && grep -c "hooks/" .claude/settings.json
+```
+**Erwartet:** `OK` (15 Tests) und mindestens `4`.
+
+**Folgen für laufende Projekte:** Sobald ein Projekt v3.8 übernimmt, können Agenten an einer Sperre hängen bleiben und müssen die Ursache beheben statt die Prüfung zu umgehen — gewollt. Vor der Übernahme in ein Projekt mit Python-Teil: dort zusätzlich die Python-Prüfung ergänzen (siehe Kit-Update-Lauf 19.12.2026, Punkt „ruff").
+
 ## v3.7 (installiert 11.12.2026 durch Claude): Kit-Update — Erkenntnisse periodisch ins Kit
 
 **Worum es hier geht:**
@@ -434,3 +460,4 @@ kein neues Kürzel ohne Eintrag dort.
 ## Kit-Update-Läufe
 | Datum | Stichtag (gesammelt ab) | Vorschlagsdatei | Version danach |
 |---|---|---|---|
+| 19.12.2026 | ECC v2.2.3 (Stand 19.11.2026) — fremde Quelle, kein Projekt-Stichtag | `proposals/2026-12-14-kit-update-ecc.md` (Nr. 1–6 eingebaut) | v3.8 |

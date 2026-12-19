@@ -84,6 +84,23 @@ zusätzlich in der Abdeckungs-Tabelle des Testplans (Spur „M — Verhaltens-Ev
 **4/5 bei einem harten Kriterium** ist kein Teilerfolg, sondern der Befund „unzuverlässig" —
 schlechter als ein sauberes Durchfallen, weil er sich im Handtest versteckt.
 
+**Zuverlässigkeit ausweisen: pass^k statt pass@k (v3.8).** Zwei Maße, die man nie verwechseln darf:
+
+| Maß | Bedeutung | Wofür |
+|---|---|---|
+| **pass@k** | in **mindestens einem** von k Läufen bestanden | zeigt nur, dass das Verhalten *möglich* ist — für Entwicklung und Fehlersuche |
+| **pass^k** | in **allen** k Läufen bestanden | zeigt, dass es *zuverlässig* passiert — **das Maß für jede Abnahme** |
+
+- Harte Kriterien werden **nur** als pass^k berichtet (k = N = 5 → „5/5"). pass@k allein ist für
+  ein hartes Kriterium kein Abnahmenachweis.
+- Sprachkriterien tragen den Anteil (z. B. 4/5) **und** pass^k (ja/nein) — so bleibt sichtbar,
+  ob ein Ausreißer jedes Mal derselbe ist.
+- Wächst k (z. B. 5 → 10 für die Abnahme eines Meilensteins), wird pass^k strenger. Den Wert von k
+  immer mitnennen: „pass^5", nie nur „bestanden".
+- *Warum:* Bei Gesprächen mit echten Kunden, vor allem am Telefon, zählt „jedes Mal", nicht
+  „meistens": Ein Agent, der in 4 von 5 Anrufen bucht, verliert jeden fünften Kunden.
+  *(Begriffe nach ECC `eval-harness`, MIT.)*
+
 ## 5. Kriterien (ausfüllen)
 
 | # | Bug-ID | Kriterium (Klartext) | Klasse | Wie geprüft |
@@ -95,8 +112,8 @@ schlechter als ein sauberes Durchfallen, weil er sich im Handtest versteckt.
 
 ## 6. Bericht
 
-| Bug-ID | Kriterium in Klartext | Klasse | Ergebnis | Zitat aus dem schlechtesten Lauf |
-|---|---|---|---|---|
+| Bug-ID | Kriterium in Klartext | Klasse | Ergebnis (x/k) | pass^k | Zitat aus dem schlechtesten Lauf |
+|---|---|---|---|---|---|
 
 - Gefallenes Kriterium mit Bug-ID → „**BUG-xx erneut aufgetreten**", Eintrag im Tracker wird
   **wieder geöffnet**.

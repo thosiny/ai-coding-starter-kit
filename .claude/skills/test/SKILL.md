@@ -21,7 +21,9 @@ the human only names what should be checked.
 | Language-quality judgement (LLM-as-judge) | Verhaltens-Eval template | opus, calibrated on human ratings |
 | Checkpoint of a milestone (CP0…) | run every check listed for that checkpoint in `docs/Meilensteine.md` | as above |
 | Gate V report | measured report per criterion and language: target · measured · n · cost (T11) · open defects · recommendation Go / Go with conditions / No-Go | main session |
+| Silent failures in the wave's code (swallowed errors, hiding fallbacks, D14) | before every quality audit | `silent-failure-hunter` / sonnet |
 | Before Gate 2 | `quality-auditor` | fable |
+| Abnahme Mx / POC-Gate | `quality-auditor` **twice, independent** (no shared context), both must PASS — `/orchestrate` step 9 | fable + opus |
 
 ## Always
 - Test cases follow T1 (REQ → PROJ/PKT → TC). Results only as test-case rows, no prose (T8).

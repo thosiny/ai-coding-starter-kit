@@ -1,4 +1,4 @@
-## Testregeln T1–T10 (v2.8 — verbindlich)
+## Testregeln T1–T12 (v2.9 — verbindlich)
 
 Gilt für ALLE Agenten, die Arbeit planen, bauen, prüfen oder übergeben: Orchestrator,
 Spec-Writer, Architekt, Builder, Tester A (`/qa-explore`), Tester B (`/qa`), Quality-Auditor.
@@ -173,7 +173,7 @@ Klartext am Tor 1: „Von 12 Testfällen prüft die Maschine 10, du prüfst 2 �
 |---|---|---|
 | Prompt-Struktur (Regel steht im Prompt) | Vitest-Prompt-Test | jede Prompt-Änderung |
 | Server-/Datenbanklogik | Vitest-Integrationstest (echte DB) | jede Routen-/Aktions-Änderung |
-| Verhaltens-Adhärenz des KI-Dialogs | Verhaltens-Eval (`evals/`) | vor Tor 2 jeder Welle, die Prompt oder Werkzeuge berührt |
+| Verhaltens-Adhärenz des KI-Dialogs | Verhaltens-Eval (`evals/`), harte Kriterien als **pass^k** (in allen k Läufen bestanden, nie nur „mindestens einmal") | vor Tor 2 jeder Welle, die Prompt oder Werkzeuge berührt |
 | UI-Rauchtest | Playwright | jede UI-Änderung |
 | Zugriffsschutz / RLS | Integrationstest mit eingeschaltetem Zugriffsschutz | jede Datenänderung |
 | Regression | vollständiger Testlauf | vor jedem Push |
@@ -311,6 +311,37 @@ ersetzt daher nie ein Gate im Code; es ergänzt es.
 die erwarteten Kosten; überschreitet der Lauf sie um mehr als die Hälfte, gilt dieselbe
 Eskalation.
 
+### T12 — Prüfrunden-Übersicht nach jeder Testrunde (Pflicht)
+
+Ergänzt 16.12.2026 auf ausdrücklichen Wunsch des Menschen („die möchte ich ab jetzt immer sehen,
+sobald eine Testrunde abgeschlossen ist“).
+
+**Wann:** Nach **jeder** abgeschlossenen Testrunde, die Kennzahlen misst (Prüfrunde/Checkpoint,
+Anrufer-Matrix, Eval-Lauf, Wellen-Testlauf mit Kennzahlen, gezielte Nachprüfung).
+
+**Was:** Die erste Meldung an den Menschen nach der Runde enthält — direkt nach dem Kopf-Block
+„Worum es hier geht“ (K2) — diese Tabelle, **vor** jeder Erklärung:
+
+| Kennzahl | Ziel | Runde N−1 | Runde N |
+|---|---|---|---|
+| K1 Anliegen erkannt | ≥ 90 % | 97,9 % | 95,8 % ✓ |
+| K2 richtige Aktion | ≥ 90 % | 93,8 % | **89,6 % ✗** |
+
+**Regeln:**
+- Je Kennzahl eine Zeile: Kürzel **und** Klartext-Name (K1), Zielwert mit Einheit, Wert der
+  **vorigen vergleichbaren** Runde und der aktuellen Runde.
+- In der aktuellen Spalte steht hinter jedem Wert **✓** (Ziel erreicht) oder **✗** (verfehlt).
+  Verfehlte Werte der vorigen Runde tragen ebenfalls ✗.
+- **Fett** ist jeder Wert, dessen Ziel-Status sich gegenüber der vorigen Runde geändert hat
+  (erreicht ↔ verfehlt) — so sieht der Mensch auf einen Blick, was sich bewegt hat.
+- Nicht gemessene Kennzahlen stehen als „nicht gemessen“ mit Grund, nie weggelassen (D14).
+  Gibt es keine vorige Runde: „—“.
+- Darunter: **„Was das heißt“** in 2–4 Klartext-Punkten (Ursache, belegt oder als Vermutung
+  gekennzeichnet), eine **Kostenzeile** nach T11 (Einheit, Nutzerzüge und API-Aufrufe,
+  Abweichung zur Freigabe) und der **nächste Schritt**.
+- Dieselbe Tabelle steht im Analyse- bzw. Ergebnisdokument der Runde (`docs/tests/…`), damit sie
+  ohne Chat wiederzufinden ist.
+
 # Block 3 — Betrieb
 
 ### T9 — Team-Ausweis vor jedem Bauvorhaben
@@ -351,7 +382,7 @@ Pflichten des Orchestrators:
 - **Tor 1** ist gesperrt ohne: Vorher-Abgleich mit mindestens einem selbst benannten Schwachpunkt (T5) ·
   Teststrategie-Vorschlag mit drei Stufen (T4) · Testfälle mit Story- und Anforderungs-Bezug (T1/T2) ·
   Abdeckungs-Spuren M/H mit begründeten H-Fällen (T7) · Team-Ausweis (T9).
-- **Tor 2** ist gesperrt ohne: alle Testfälle geschlossen (T8) · leere Befundliste (T8) ·
+- **Tor 2** ist gesperrt ohne: Prüfrunden-Übersicht der letzten Testrunde (T12) · alle Testfälle geschlossen (T8) · leere Befundliste (T8) ·
   bei prompt-berührenden Wellen den Eval-Bericht · neue Anforderungen aus der Explorationsrunde
   als `REQ-` + Story erfasst (T6).
 - Der **Quality-Auditor** prüft T1–T8 als eigene Kategorie „Testnachweis"; ein Verstoß ist ein

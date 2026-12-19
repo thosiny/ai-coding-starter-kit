@@ -108,3 +108,7 @@ Wellen beschreiben, was gleichzeitig passiert.**
 | **Teststufe schlank / standard / voll** | Wie viel du selbst prüfst (0 / ca. 10–20 Min / ca. 30–60 Min) |
 | **Messung** | Ergebnis ist eine Zahl (Antwortzeit, Kosten), kein bestanden/gefallen |
 | **Befund** (BUG) | Ein Fehler aus einem Test, nummeriert |
+| **pass^k / pass@k** | Zuverlässigkeit eines Verhaltens-Tests: in **allen** k Läufen bestanden / in **mindestens einem**. Abnahmen zählen nur pass^k |
+| **Hook** | Automatische Prüfung, die bei jedem Arbeitsschritt eines Agenten mitläuft und ihn stoppen kann (z. B. Konfig-Schutz, Typprüfung, Prüfung vor dem Commit) — eine Sperre statt einer Bitte |
+| **Doppelte Prüfung** | Bei jeder Abnahme eines Meilensteins prüfen zwei unabhängige Prüfer ohne gemeinsamen Kontext; beide müssen bestehen |
+| **Stiller Fehler** | Ein Fehler, den der Code verschluckt oder hinter einem plausiblen Ersatzwert versteckt (D14) — sucht der Silent-Failure-Hunter |

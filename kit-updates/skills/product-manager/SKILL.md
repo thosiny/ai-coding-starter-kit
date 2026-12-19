@@ -30,7 +30,8 @@ the phase gates below.
 0. **Before the phase:** requirements of the phase accepted by the human (the REQs in `docs/requirements.md` for this milestone). Without that, do not plan — commission `/requirements` first.
 1. **Phase start — Gate 1 (phase approval):** the work plan. One decision: approve / change.
 2. **Phase end — the milestone gate** from `docs/Meilensteine.md` (Gate 2 or Gate V…), preceded by
-   the plan-vs-actual report.
+   the plan-vs-actual report and by the **double quality audit** (two independent auditors, both must
+   PASS — `/orchestrate` step 9, v3.8). Show both verdicts in the gate briefing.
 3. **Escalations only** (see "Decide or escalate").
 4. **Unavoidable mechanics:** accounts in his name, secrets, payment, MFA, identity documents, tests
    marked H. Git commits and pushes are **yours** (announce, then do) — the human does not operate the
