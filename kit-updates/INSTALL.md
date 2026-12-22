@@ -20,6 +20,15 @@
 > for f in .claude/rules/*.md; do diff -q "kit-updates/rules-$(basename $f)" "$f" >/dev/null 2>&1 || echo "ABWEICHUNG: $f"; done
 > ```
 
+## v3.11 (auf Zweig `feat/platform-owner`, 22.12.2026): Plattform-Owner für mehrere Workstreams
+
+**Prüfsatz:** Nur nötig, wenn mehrere Workstreams (Stränge) an einem Repository arbeiten.
+
+In ein bestehendes Projekt gehören: `.claude/skills/platform-owner/`, `docs/templates/plattform/` sowie die
+ergänzten Skills `product-manager`, `orchestrate`, `architecture`, `handover`, `help` und die Glossar-Zeilen.
+Hat das Projekt schon einen eigenen `platform-owner`-Skill, ersetzt dieser ihn; Projektwissen aus dem alten
+Skill vorher nach `docs/plattform/` übertragen. Danach `/platform-owner einrichten`.
+
 ## v3.10 (installiert 19.12.2026 durch Claude): Profile `dialog` und `voice` · Python-Prüfung
 
 **Worum es hier geht:**

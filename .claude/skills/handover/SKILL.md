@@ -24,6 +24,8 @@ appears).
 1. `git pull` on the current branch (and `main`).
 2. Read `docs/Uebergabe*.md` (**all** streams — another stream's notes can block you: shared CI queue,
    big runs announced, quota), `docs/kontext/Projekt-Kontext.md`, `features/INDEX.md`.
+   If `docs/plattform/` exists (v3.11): read `Abstimmung.md` and `Abhaengigkeiten.md`, act on answers for your
+   stream; cross-stream questions go into the inbox, not into another stream's handover.
 3. Check with `git log --oneline -10` and `git status` whether the handover matches the repo. If it differs
    (newer commits than the handover), say so in one sentence and follow the repo.
 4. Open entries "Einschätzung Agent — zu bestätigen" in the context file: list them for the human at the next

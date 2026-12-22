@@ -93,6 +93,8 @@ Wellen beschreiben, was gleichzeitig passiert.**
 | **Reißleine** | Feste Abbruchregel, z. B. nach dem zweiten gescheiterten Fix ein stärkeres Modell neu ansetzen |
 | **DoR / DoD** | Definition of Ready (ein Paket ist baureif) / Definition of Done (ein Paket ist fertig) |
 | **Strang** | Eine eigene Folge von Meilensteinen mit eigenem PM, die mit anderen Strängen auf demselben Repository arbeitet |
+| **Plattform-Owner** | Rolle für alles, was mehrere Stränge teilen; entwickelt nichts. Skill `/platform-owner`, Dateien in `docs/plattform/` |
+| **Workstream** | Anderes Wort für Strang |
 | **Platzhalter-Version** | Vertrags-, Migrations- oder Konfig-Nummer, die ein Builder offen lässt; die endgültige vergibt der Integrator beim Zusammenführen |
 | **Research-first** | Vor dem Erfinden recherchieren: 2–3 Research-Agenten, Synthese, Übernehmen-oder-Bauen-Tabelle (Vorgehensmodell §9) |
 | **Budget und Dienste** | Datei mit allen Diensten, Monatsbudget je Topf, Hochrechnung und Warnschwelle 75 % — verantwortet von Claude |

@@ -17,6 +17,11 @@ one-way doors, model/provider choice, a spike, a research run (`/research` — 2
 viewpoints plus synthesis, mandatory for new ground) or a decision template on technical alternatives for
 Start Mx / Abnahme Mx. Announce your choice in one sentence and proceed.
 
+## Shared architecture with several streams (v3.11)
+If `docs/plattform/Workstreams.md` exists and the design touches the shared core or a seam between streams,
+`/platform-owner` owns the decision: design on his commission and link the result in
+`docs/plattform/Architektur.md`. Exception: a phase already approved, until its Abnahme Mx.
+
 ## Research first (v3.9, V3)
 Before designing anything with new ground (no pattern in the project yet, a new provider, a new kind of
 component), check whether a synthesis report exists (`docs/research/*-synthese-*.md`). If not, run

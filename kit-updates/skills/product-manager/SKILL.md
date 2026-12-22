@@ -31,6 +31,14 @@ cut). Layout/dialogue approval: **Design-Gate**. Approval and acceptance of a wa
 | Wave (one batch of packages) | `/orchestrate` (run by you) | dispatch, monitor, integrate, stage A/B, pre-check, audit |
 | Specialist work | `/architecture`, `/requirements`, `/design`, `/test`, builder subagents | their package |
 
+## Several streams: the Plattform-Owner (v3.11)
+Only if `docs/plattform/Workstreams.md` exists. Read `docs/plattform/Abstimmung.md` and `Abhaengigkeiten.md`
+at session start, before every wave and before every gate. Whatever concerns another stream (shared core,
+shared architecture, dependency, priority) goes into the inbox for `/platform-owner`, **not** directly to the
+human. Your escalations inside your own approved package stay as they are. Before Abnahme Mx request
+`/platform-owner abnahme <Mx>` and show its result. Shared architecture decisions belong to the
+Plattform-Owner; a phase already approved stays with you until its Abnahme.
+
 ## The human's touchpoints (all others are yours)
 0. **Before the phase:** the requirements of the phase are accepted (the REQs in `docs/requirements.md` for
    this milestone). Without that, do not plan — commission `/requirements` first.

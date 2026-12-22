@@ -85,7 +85,7 @@ Based on the state analysis, determine what the user should do next:
 
 If the user asked a specific question (via arguments), answer it in the context of the current project state. Common questions:
 
-- "What skills are available?" → List the five entry points (`/requirements`, `/design`, `/architecture`, `/build`, `/test`), the phase owner `/product-manager`, the building blocks `/research` (research team before deciding) and `/handover` (session start/end), plus `/deploy` and `/kit-update`
+- "What skills are available?" → List the five entry points (`/requirements`, `/design`, `/architecture`, `/build`, `/test`), the phase owner `/product-manager`, the building blocks `/research` (research team before deciding) and `/handover` (session start/end), `/platform-owner` (only with several streams on one repo), plus `/deploy` and `/kit-update`
 - "What are the gates?" → Start Projekt (epic cut, once) · Start Mx (decision package + work plan of a milestone) · Design-Gate (layout/dialogue) · Abnahme Mx (end of a milestone) · POC-Gate (end of the phase). Wave checks inside a milestone are the PM's (Wellen-Prüfung).
 - "How do I add a new feature?" → Explain `/write-spec` workflow (or `/init` if the project isn't set up yet)
 - "How do I customize this template?" → Point to CLAUDE.md, rules/, skills/
