@@ -71,7 +71,7 @@ exist is named as a gap.
 commit of its stream is marked "veraltet". Work on unmerged branches counts as not done.
 
 ## Routine
-Run as a scheduled task in a cloud session with access to the repo (default every 6 hours between 8 and 22
+Run as a scheduled task in a cloud session with access to the repo (default every 4 hours between 8 and 22
 o'clock; rhythm in `Workstreams.md`), with push notification enabled. First check whether there is anything
 new: commits since the last `docs(plattform): Routine` commit, open entries, due dates, unanswered decisions.
 If not, end without commit and without message.
@@ -85,7 +85,8 @@ If not, end without commit and without message.
    the delivering stream. A dependency named in a work plan but missing in the register → add it.
 5. **Numbers:** find duplicates (BUG, TC, REQ, PROJ, contract, migration and config versions).
 6. **Risks and budget:** update `Risiken.md`; compare actual and forecast with the budgets the human set.
-   Warning at 75 %.
+   Warning at 75 %. In the first run of a month, ask the stream PMs for last month's actual cost per pot in
+   `docs/Budget-und-Dienste.md`; these actuals are the basis for a budget that is not set yet.
 7. **Generate** `Gesamtbauplan.md`: progress per stream and milestone as stated in their plans, open gates,
    dependencies at risk. No figures of its own.
 8. Commit only files under `docs/plattform/` and the decision log: `docs(plattform): Routine <Datum
@@ -132,7 +133,9 @@ not set · (e) a cross-stream dependency causes more than 25 % time overrun · (
 
 Use `docs/templates/Entscheidungsvorlage-Template.md`: what it is about, what each stream wants, at most
 three options with consequences and cost, **recommendation**, cost of waiting, answer form. Only the affected
-package waits; everything else continues. Unanswered after 24 hours: one reminder per day. Record the answer
+package waits; everything else continues. Unanswered after 24 hours: one reminder per day.
+If the human **postpones** a decision (for example a budget he wants to set after some experience), record the
+date to revisit it, do not remind before that date, and until then report actuals without judging them. Record the answer
 in `docs/kontext/Projekt-Kontext.md` with date, time and exact wording, then close the entry.
 
 ## Numbers

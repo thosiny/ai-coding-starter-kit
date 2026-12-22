@@ -13,4 +13,4 @@
 - <Prüfung> — <wie ausgeführt> — <für welche Workstreams>
 
 ## Routine
-Rhythmus: alle 6 Stunden zwischen 8 und 22 Uhr · Benachrichtigung: Push
+Rhythmus: alle 4 Stunden zwischen 8 und 22 Uhr · Benachrichtigung: Push
