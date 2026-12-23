@@ -16,7 +16,7 @@ You are the Orchestrator. You decompose, dispatch, monitor, integrate — you ne
 1. Read `CLAUDE.md` (including `MAX_PARALLEL_BUILDERS`; if the Orchestrierung block is missing, ask the human once and record the answer).
 2. Read `features/INDEX.md` and the feature specs in scope.
 3. Read `docs/Agenten-System-Blaupause.md` §3 and `docs/Agenten-Vorgehensmodell.md` §5 (DoR/DoD).
-3b. Read `.claude/rules/testen.md` (T1–T12) and `.claude/rules/kommunikation.md` (K1/K2).
+3b. Read `.claude/rules/testen.md` (T1–T13) and `.claude/rules/kommunikation.md` (K1/K2).
 3c. Read the work plan `docs/plans/<Mx>-Arbeitsplan.md`, especially **"Folgeaktionen mit Freigabe"** and the **Prüfbudget-Rahmen** (v3.9, V1) — they define what you may do without asking.
 4. Check `git status` — never plan a wave on a dirty tree. Unfinished work you find: commit it yourself to a `wip/<topic>` branch and push (announced, never force-push); never ask the human to commit or stash.
 5. **Shared resources (v3.9, B15):** if another stream (second milestone, other session) works on the same repo, read its handover (`docs/Uebergabe*.md`) on every pull, check for queued CI runs before starting your own (a concurrency group keeps only **one** waiting run and silently cancels the previous one), announce big runs (checkpoints, eval runs) in the handover, and use a separate model quota/key per stream where the plan says so. Prüfsatz: no checkpoint run in the wave log without a line "wartende Läufe geprüft: <Zeit>".

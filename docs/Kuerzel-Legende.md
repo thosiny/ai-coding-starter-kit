@@ -33,7 +33,8 @@
 | D1–D14 | Dialogregeln | Regeln für zielgeführte Gespräche (Profil `dialog`, im Projekt `.claude/rules/dialog.md`). |
 | MK1–MK4 | Mehrkanal-Regeln | Ein Gesprächskern über mehrere Kanäle (Profil `dialog`, im Projekt `.claude/rules/mehrkanal.md`). |
 | S1–S6 | Sprachregeln | Zusatzregeln für gesprochene Gespräche (Profil `voice`, im Projekt `.claude/rules/dialog-voice.md`, Hypothesen mit Belegstand). |
-| T1–T12 | Testregeln | Regeln für Planen, Testen und Nachweisen (`.claude/rules/testen.md`). |
+| T1–T13 | Testregeln | Regeln für Planen, Testen und Nachweisen (`.claude/rules/testen.md`). |
+| DB1–DB2 | Bewertungsregeln für Gespräche | Zwei getrennte Urteile je Gespräch, Vergleich zweier Ansätze (nur mit Profil `dialog`). |
 | K1–K4 | Kommunikationsregeln | Klartext, Kürzel-Kopfzeile, Einschätzung vs. Entscheidung, erst selbst nachsehen (`.claude/rules/kommunikation.md`). |
 | KZ1, KZ2 … | Kennzahl | Gemessene Kennzahl in einer Prüfrunde (neue Projekte; laufende behalten ihre Kürzel). |
 | R1–R7 | Tokenregeln | Regeln zum sparsamen Modellverbrauch (`docs/Tokenschonendes-Agentenmodell.md`). |

@@ -49,4 +49,4 @@ Anforderungen geplant. Eine weitere Textregel allein hilft deshalb nicht. Der Ke
 ## Folgen
 - Laufende Projekte merken nichts, bis der neue Stand übertragen ist (Nr. 8).
 
-**Freigabe: alle / nur Nummern … / keine?**
+**Freigabe:** alle acht, Thorsten 23.12.2026 19:05. Eingebaut mit v3.11; Nr. 7 mit Vermerk „in Erprobung“.

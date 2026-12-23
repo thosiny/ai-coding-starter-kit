@@ -42,6 +42,8 @@ docs/
 
 **Product Manager:** `/product-manager M<n>` owns a whole milestone: work plan at the start (team, models, sequencing, parallelism, budget), autonomous execution, plan-vs-actual report with deltas at the end. The human decides exactly twice per milestone — **Start Mx** (the work plan, as one bundled decision package) and **Abnahme Mx** (acceptance) — nothing in between except escalations (budget overrun, scope change, one-way door outside the package, secrets/payment/identity). Wave approvals ("Wellen-Prüfung") are the PM's. Gates and terms: `docs/Glossar.md` §4, never "Tor".
 
+**Tests with the human:** always via `/test`, never planned freely in the chat. No session without released requirements, an approved Soll and a passed pre-check — enforced by `scripts/kit-checks/testsitzung_bereit.py` (T13, v3.11).
+
 **Handover:** `/handover` reads the shared state at the start of every session and writes it before a break, a usage limit or an account switch (`docs/Uebergabe.md`, decision log of the human only).
 
 **Kit-Update:** `/kit-update` periodically harvests lessons from projects, chats and memory into a proposal list (core vs. use-case profile vs. project) and, after approval, builds them into the kit.

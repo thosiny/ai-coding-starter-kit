@@ -56,6 +56,9 @@
 - **Dann (Soll):**
   - [ ] <sichtbares erwartetes Ergebnis 1>
   - [ ] <sichtbares erwartetes Ergebnis 2>
+- **Darf nicht:** <was auf keinen Fall passieren darf>
+- **Soll im System:** <was danach gespeichert sein muss, oder „nichts“>
+- **Vorabprüfung:** bestanden (<Datum>) | weicht ab → BUG-<xx> *(T13, vor jeder Testsitzung mit dem Menschen)*
 
 ### TC-<n>-02 — <Kurzname>
 - **Story:** … · **Anforderungen:** … · **Kriterium:** …
@@ -67,6 +70,21 @@
 - **Wenn:** <die Handlung, die den versprochenen Nutzen zeigt>
 - **Dann (Soll):**
   - [ ] Der erwartete Mehrwert ist eingetreten: <messbare Beobachtung>
+
+---
+
+## Testsitzung mit dem Menschen (T13)
+> Je Sitzung eine Datei `docs/tests/Testplan-Sitzung-<n>.md` mit diesem Kopf, den Testfällen als
+> `### <Nr>. <Kurzname> (TC-<n>-<lfd>)` und dem Protokoll. Übergabe erst, wenn
+> `python3 scripts/kit-checks/testsitzung_bereit.py <Datei>` „BEREIT“ meldet.
+
+- **Testseite:** https://<…>
+- **Bezugszeit:** Lauftag geprüft (<Datum>) | feste Bezugszeit <…>
+- **Freigabe Soll:** <Name>, <Datum Uhrzeit>
+
+| Testfall | Ist-Ergebnis | Bestanden | Learning | Fließt ein in |
+|---|---|---|---|---|
+| TC-<n>-<lfd> | <…> | ja / nein | <Pflicht bei „nein“> | <Pflicht bei „nein“> |
 
 ---
 

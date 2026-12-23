@@ -26,9 +26,13 @@ appears).
    big runs announced, quota), `docs/kontext/Projekt-Kontext.md`, `features/INDEX.md`.
 3. Check with `git log --oneline -10` and `git status` whether the handover matches the repo. If it differs
    (newer commits than the handover), say so in one sentence and follow the repo.
-4. Open entries "Einschätzung Agent — zu bestätigen" in the context file: list them for the human at the next
+4. **Kit check (v3.11):** `python3 scripts/kit-checks/kit_abgleich.py --kit <path to the kit>`. If the kit is not in
+   the session, attach or clone it; if that is impossible, say "Kit-Stand nicht prüfbar". Differences are reported in
+   one sentence with the proposal to carry the new version over (`/kit-update` step 7) — wanted ones belong in
+   `docs/Kit-Abweichungen.md` with a reason.
+5. Open entries "Einschätzung Agent — zu bestätigen" in the context file: list them for the human at the next
    natural moment as a bundled question (never as facts).
-5. Tell the human in 3–5 plain sentences (K1/K2): where we stand, what comes next, what he must decide
+6. Tell the human in 3–5 plain sentences (K1/K2): where we stand, what comes next, what he must decide
    (normally nothing between Start Mx and Abnahme Mx). Then continue with the next step.
 
 ## Write (end of a work block)

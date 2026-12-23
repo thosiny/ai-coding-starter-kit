@@ -1,4 +1,4 @@
-# Profil `dialog` — zielgeführte Gespräche (v3.10)
+# Profil `dialog` — zielgeführte Gespräche (v3.11)
 
 ## Wofür
 Für Anwendungen, die mit einem Menschen ein **zielgeführtes Gespräch** führen: Das Gespräch hat ein
@@ -17,6 +17,7 @@ Prüfung. Ein offener Chat ohne Ziel und eine Pipeline ohne Gespräch brauchen d
 |---|---|---|
 | `rules/dialog.md` | `.claude/rules/dialog.md` | D1–D14: Zustand / Politik / Sprache, Systemtatsache je Schritt, Lücke melden … (v1.1, verbindlich) |
 | `rules/mehrkanal.md` | `.claude/rules/mehrkanal.md` | MK1–MK4: ein Kern für mehrere Kanäle, Ausgabeform je Kanal, Schnappschuss inkl. geteilter Daten vor jeder Bereitstellung (v0.1, wirkt nur bei ≥ 2 Kanälen) |
+| `rules/dialog-bewertung.md` | `.claude/rules/dialog-bewertung.md` | DB1–DB2: zwei getrennte Urteile je Gespräch, Vergleich zweier Ansätze (v0.1, DB2 in Erprobung) |
 | `templates/Dialog-Entwurf-Template.md` | `docs/templates/Dialog-Entwurf-Template.md` | Pflicht-Entwurf vor dem Bau eines Gesprächs (inkl. Werkzeug-Eingänge, B31) |
 | `templates/Verhaltens-Eval-Template.md` | `docs/templates/Verhaltens-Eval-Template.md` | Verhaltens-Prüfung des Gesprächs, pass^k, Szenarien im selben Paket anpassen (K-T5) |
 
@@ -31,6 +32,6 @@ Die Pfade **innerhalb** der Profil-Dateien bezeichnen den Ort im Projekt (Spalte
 Keine. Wird vom Profil `voice` vorausgesetzt.
 
 ## Prüfsatz
-Ein Projekt mit `Profile: dialog` hat alle vier Dateien an ihrem Zielort, byte-gleich mit dem Profil
+Ein Projekt mit `Profile: dialog` hat alle fünf Dateien an ihrem Zielort, byte-gleich mit dem Profil
 (`diff` je Datei) — ein Projekt ohne die Zeile hat keine davon. Vor dem Bau jedes Gesprächs liegt ein
 ausgefüllter Dialog-Entwurf unter `docs/dialog/` vor.

@@ -20,6 +20,19 @@
 > for f in .claude/rules/*.md; do diff -q "kit-updates/rules-$(basename $f)" "$f" >/dev/null 2>&1 || echo "ABWEICHUNG: $f"; done
 > ```
 
+## v3.11 (installiert 23.12.2026 durch Claude): Testsitzung mit dem Menschen (T13) · Kit-Abgleich
+
+**Was:** acht Punkte aus `proposals/2026-12-23-kit-update-testsitzung.md`, freigegeben 23.12.2026 19:05.
+- **T13:** kein Test durch den Menschen ohne freigegebene Anforderung, freigegebenes Soll und bestandene Vorabprüfung; durchgesetzt von `scripts/kit-checks/testsitzung_bereit.py`.
+- **T8:** Learning und Ziel im Repo sind Pflicht je nicht bestandenem Fall. Testfall-Vorlage ergänzt.
+- `/test` ist der einzige Weg zu einem Test; `/product-manager` verweist dorthin.
+- `/handover` prüft beim Sitzungsstart den Kit-Stand (`scripts/kit-checks/kit_abgleich.py`, Version in `.claude/KIT_VERSION`, gewollte Unterschiede in `docs/Kit-Abweichungen.md`).
+- Profil `dialog`: neue Regeldatei `dialog-bewertung.md` (DB1 Natürlichkeit als Grundbedingung, DB2 Vergleich zweier Ansätze, in Erprobung).
+
+**Prüfsatz:** `for t in scripts/kit-checks/tests/test_*.py; do python3 $t; done` → alle OK; `cat .claude/KIT_VERSION` → `3.11`.
+
+**Folgen für laufende Projekte:** Zeile `Profile: …` in der `CLAUDE.md` eintragen, Dateien übertragen, bis `kit_abgleich.py` keinen Punkt mehr meldet.
+
 ## v3.10 (installiert 19.12.2026 durch Claude): Profile `dialog` und `voice` · Python-Prüfung
 
 **Worum es hier geht:**
@@ -510,3 +523,4 @@ kein neues Kürzel ohne Eintrag dort.
 |---|---|---|---|
 | 19.12.2026 | ECC v2.2.3 (Stand 19.11.2026) — fremde Quelle, kein Projekt-Stichtag | `proposals/2026-12-14-kit-update-ecc.md` (Nr. 1–6 eingebaut) | v3.8 |
 | 19.12.2026 | voice-agent-poc (beide Stränge, Stand 19.12. 11:00) + Rückmeldungen beider PMs | `proposals/2026-12-19-kit-update.md` + Anlagen A–C | v3.9, v3.10 |
+| 23.12.2026 | nur Thema Testsitzung, kein voller Ernte-Lauf (Stichtag bleibt 19.12.2026) | `proposals/2026-12-23-kit-update-testsitzung.md` | v3.11 |

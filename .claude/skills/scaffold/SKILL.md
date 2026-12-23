@@ -25,6 +25,7 @@ You execute `docs/Projekt-Blueprint-Techstack.md` — read it first, it is the a
    - `.claude/rules/`, `.claude/skills/` (full set incl. `product-manager`, `orchestrate`, `research`, `handover`, `kit-update`), `.claude/agents/` (incl. `researcher`, `synthesis-moderator`, `quality-auditor`, `silent-failure-hunter`, `integrator`)
    - `.claude/hooks/` (all hook scripts + their `tests/`) **and** the hook entries in `.claude/settings.json` (merge, do not overwrite existing permissions)
    - `scripts/kit-checks/` (incl. `nachweis_vorpruefung.py`)
+   - `.claude/KIT_VERSION` (compared at every session start by `/handover`, v3.11)
    - the whole folder `docs/templates/` (every template, also the ones the project may need only later)
    - `docs/Kuerzel-Legende.md`, `docs/Mensch-Aufgaben.md`, `docs/Budget-und-Dienste.md`, `docs/Freigaben-Konfig.md` (from their templates where the kit ships a template)
    - `docs/Agenten-System-Blaupause.md`, `docs/Agenten-Vorgehensmodell.md`, `docs/Glossar.md`, `docs/Tokenschonendes-Agentenmodell.md`, this Blueprint

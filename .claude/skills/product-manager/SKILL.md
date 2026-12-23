@@ -171,7 +171,7 @@ acceptance) yourself. Commission specialists yourself:
   architecture; facts → `/research`;
 - a requirement gap → `/requirements`; never invent content (D14 — mark it as LÜCKE and escalate if it
   changes scope);
-- tests → `/test` with the agents named in the plan, staged rounds inside the Prüfbudget-Rahmen.
+- tests → always load `/test` first, also for a single call or click by the human; never plan or offer a test freely in the chat (T13, v3.11); `/test` runs with the agents named in the plan, staged rounds inside the Prüfbudget-Rahmen.
 
 **Check cause claims before you merge (v3.9, F2):** a sub-agent's "Root cause: X" is a hypothesis until you
 (or the integrator) checked it against primary data — DB query, log, test output. Agents without data access

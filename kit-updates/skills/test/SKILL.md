@@ -14,6 +14,7 @@ the human only names what should be checked.
 ## Routing
 | Situation | Building block | Subagent / model |
 |---|---|---|
+| **Test session with the human** (he calls, clicks or listens) | T13: requirements released → `docs/tests/Testplan-Sitzung-<n>.md` with Soll → machine pre-check of every case → `python3 scripts/kit-checks/testsitzung_bereit.py <plan>` must print BEREIT → hand over → afterwards protocol with learnings and `--abschluss` (v3.11) | main session, script |
 | Web feature, exploratory check against criteria | `/qa-explore` (Stufe A) | `qa-explorer` / sonnet |
 | Permanent regression tests, security audit | `/qa` (Stufe B) | `qa-engineer` / opus |
 | Voice — **Text-Test** (scripted text dialogs) — only with profile `voice` (v3.10) | voice tests per `docs/Voice-Erweiterung-Vorgehensmodell.md` §3 (installed by the profile) | `voice-tester` / sonnet (scripted runs may use haiku, escalate once on failure) |
@@ -27,6 +28,7 @@ the human only names what should be checked.
 | Abnahme Mx / POC-Gate | `quality-auditor` **twice, independent** (no shared context), both must PASS — `/orchestrate` step 9 | fable + opus |
 
 ## Always
+- **This skill is the only way to a test (v3.11).** Nobody plans or offers a test freely in the chat — not the PM, not the orchestrator. If a test topic comes up in a conversation, load this skill first.
 - Test cases follow T1 (REQ → PROJ/PKT → TC). Results only as test-case rows, no prose (T8).
 - Real calls (V3) only for H cases; hand them over as step-by-step recipes (Vorgehensmodell §4b).
 - A criterion without measurement counts as **not met**.

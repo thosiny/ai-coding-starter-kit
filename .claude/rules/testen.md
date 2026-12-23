@@ -1,4 +1,4 @@
-## Testregeln T1–T12 (v3.0 — verbindlich)
+## Testregeln T1–T13 (v3.1 — verbindlich)
 
 Gilt für ALLE Agenten, die Arbeit planen, bauen, prüfen oder übergeben: Orchestrator,
 Spec-Writer, Architekt, Builder, Tester A (`/qa-explore`), Tester B (`/qa`), Quality-Auditor.
@@ -218,6 +218,17 @@ den R3 das kleine Modell vorsieht. Diese Regeln sollen das Testen **billiger** m
 - Je Befund: **BUG-ID** · **Testfall-ID**, bei dem er auffiel · Soll vs. Ist in Klartext ·
   Root-Cause-Zeile („Ursache: X. Diese Änderung entfernt X durch Y.") · Fix · der automatische
   Test aus der Einmal-Regel · Nachtest-Ergebnis.
+- **Learning ist Pflicht (v3.11):** Jeder nicht bestandene Testfall bekommt drei Angaben: **Ist-Ergebnis** ·
+  **Learning** (ein Satz: was wissen wir jetzt, das wir vorher nicht wussten?) · **Fließt ein in** (der Ort im Repo).
+  Der Fall wird erst geschlossen, wenn die Änderung dort steht und der Nachtest bestanden ist.
+
+  | Ursache | Ort im Repo |
+  |---|---|
+  | Regel falsch angewendet | Code, mit automatischem Test |
+  | Wort oder Begriff nicht verstanden | Wortliste oder Konfiguration |
+  | Ausgabe des Modells unpassend | Prompt oder Beispiel — Neues ersetzt Schwächeres, der Text wächst nicht unbegrenzt |
+  | Anforderung war unklar | `docs/requirements.md`, danach neuer Testfall |
+  | Vorgehen war falsch | Vorschlag für `/kit-update` |
 - **Eine Nummernvergabe:** IDs kommen aus `docs/Bug-Tracker.md`. Nie ein zweiter Nummernkreis.
 - **Der Testfall-Status ist der Abnahmenachweis.** Ein Testfall wird abgearbeitet, bis er
   **geschlossen** ist (bestanden mit Datum). Das Briefing zur Abnahme Mx zitiert Testfall-Zeilen — keine Prosa.
@@ -400,6 +411,34 @@ Runden vergleichbar bleiben; der Kopf-Block (K2) erklärt sie dort.
   Simulatorsicht statt bezahlt gezählt; eine Latenzmessung begann erst nach dem Verbindungsaufbau
   und versteckte den Kaltstart.
 
+### T13 — Kein Test durch den Menschen ohne freigegebenes Soll (v3.11)
+
+*Warum es diese Regel gibt:* T1 und die Testfall-Vorlage verlangten Anforderung und Soll längst. In einem realen
+Projekt wurde trotzdem eine Testsitzung ohne Soll und mit nicht freigegebenen Anforderungen angeboten — die Sperren
+griffen nur bei Start und Abnahme eines Meilensteins, nicht vor der einzelnen Sitzung. Deshalb ist T13 eine
+**Sperre per Skript**, keine weitere Bitte.
+
+**Ablauf jeder Testsitzung mit dem Menschen, immer in dieser Reihenfolge:**
+
+| Schritt | Wer | Weiter erst, wenn |
+|---|---|---|
+| 1. Anforderungen freigeben | Mensch | jeder Testfall hat eine freigegebene Anforderung |
+| 2. Testfälle mit Gegeben / Wenn / Dann (Soll), „Darf nicht“ und „Soll im System“ | Test-Lead | der Mensch hat das Soll freigegeben |
+| 3. Vorabprüfung jedes Falls ohne den Menschen | Maschine | jeder Fall bestanden |
+| 4. Sperre | Skript | `testsitzung_bereit.py` meldet „BEREIT“ |
+| 5. Test nach Plan | Mensch | alle Fälle durchgeführt |
+| 6. Soll-Ist-Vergleich, Learning, Ziel im Repo | Test-Lead | `testsitzung_bereit.py --abschluss` meldet „BEREIT“ |
+| 7. Korrektur, alle bisherigen Fälle erneut prüfen | Builder | Nachtest bestanden |
+
+- **Ablage:** `docs/tests/Testplan-Sitzung-<n>.md`, Testfälle im Format von `docs/templates/Testfaelle-Template.md`.
+- **Nichts außer der Reihe:** In der Sitzung laufen nur Fälle aus dem Plan. Was unterwegs auffällt, wird zuerst
+  Anforderung und Testfall und kommt in die nächste Sitzung. Die freie Explorationsrunde (T6) bleibt möglich, wird
+  aber als solche angekündigt und liefert kein „bestanden“.
+- **Ein geändertes Soll braucht eine neue Freigabe** — nur für die geänderten Fälle.
+- **Der Mensch liefert nur sein Urteil,** das Protokoll führt der Test-Lead.
+- **Prüfsatz:** Eine Test-Anleitung an den Menschen ohne „BEREIT“ des Skripts ist nicht übergabefähig.
+- **Grenze:** Das Skript erkennt, ob ein Soll da ist, nicht ob es stimmt. Das prüft der Mensch bei der Freigabe.
+
 # Block 3 — Betrieb
 
 ### T9 — Team-Ausweis vor jedem Bauvorhaben
@@ -446,7 +485,9 @@ Pflichten des Orchestrators:
   der letzten Testrunde (T12) · alle Testfälle geschlossen (T8) · **keine offenen Einträge im
   zentralen Bug-Tracker** für die betroffenen Features (T8) · bei prompt-berührenden Wellen den
   Eval-Bericht · neue Anforderungen aus der Explorationsrunde als `REQ-` + Story erfasst (T6).
-- Der **Quality-Auditor** prüft T1–T8 als eigene Kategorie „Testnachweis"; ein Verstoß ist ein
+- **Jede Testsitzung mit dem Menschen** ist gesperrt, bis `python3 scripts/kit-checks/testsitzung_bereit.py <Testplan>`
+  „BEREIT“ meldet (T13).
+- Der **Quality-Auditor** prüft T1–T8 und T13 als eigene Kategorie „Testnachweis"; ein Verstoß ist ein
   FAIL und blockiert die Abnahme Mx.
 - Alle Ausgaben an den Menschen folgen zusätzlich K1/K2 (`.claude/rules/kommunikation.md`).
 - Die DoR-/DoD-Häkchen in `docs/Agenten-Vorgehensmodell.md` §5 sind die **Prüfstelle**, diese
